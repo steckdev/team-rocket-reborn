@@ -128,7 +128,7 @@ export function MissionDirectivesView({
           SYNDICATE DIRECTIVES
         </h1>
         <p style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
-          Complete field bounties for Rocket Credits, Override Balls, and Shadow Shards.
+          Complete field bounties for Rocket Credits, Snag-Balls, and Shadow Shards.
         </p>
       </div>
 

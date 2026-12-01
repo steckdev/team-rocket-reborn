@@ -44,9 +44,9 @@ export const OPERATIVES: Operative[] = [
     title: 'Special Intelligence & Snag Recon',
     sprite: '/sprites/operatives/domino.png',
     quote: '"Every Trainer has a tell—and every PokéBall lock has a frequency waiting to be rewritten."',
-    bio: 'Giovanni\'s prodigy intelligence scout. Armed with a custom Black Tulip signal interceptor, Domino overrides high-security PokéBall locks with surgical precision.',
-    perkName: '009 Override Signal',
-    perkDescription: '+30% Snag-Ball Capture Override Rate; highlights high-tier & rare Pokémon carriers on local radar.',
+    bio: 'Giovanni\'s prodigy intelligence scout. Armed with a custom Black Tulip signal interceptor, Domino cracks high-security PokéBall locks with surgical precision.',
+    perkName: '009 Lock-Breaker',
+    perkDescription: '+30% Snag-Ball Capture Rate; highlights high-tier & rare Pokémon carriers on local radar.',
     starterDexNr: 109, // Koffing!
     starterNickname: 'Haze',
     surpriseBonus: 0.2,
@@ -82,7 +82,7 @@ export const OPERATIVES: Operative[] = [
     quote: '"No fancy spy berets—just a crisp black R sweater, a scrappy alley Meowth, and ten years of overdue payback!"',
     bio: 'Representing the classic rank-and-file grunts who refused to stay defeated. Travels everywhere with a mischievous street Meowth who sniffs out uncollected Pokédex targets and extra Candy.',
     perkName: 'Classic Mischief & Pay Day',
-    perkDescription: '+20% Snag Override Rate, +25% Credits on PokéCenter Mischief, and +1 bonus Candy per Snag!',
+    perkDescription: '+20% Snag Rate, +25% Credits on PokéCenter Mischief, and +1 bonus Candy per Snag!',
     starterDexNr: 52, // Meowth!
     starterNickname: 'Scruffy',
     surpriseBonus: 0.22,

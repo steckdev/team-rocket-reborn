@@ -75,7 +75,7 @@ export default function WaypointAndRaidModal({
   };
 
   const handleHijack = () => {
-    if (onCooldown || spinning) return;
+    if (onCooldown || spinning || lootSummary) return;
     setSpinning(true);
     sounds.playRocketRevealSting();
 
@@ -238,7 +238,7 @@ export default function WaypointAndRaidModal({
         ) : waypoint.type === 'black_market' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', textAlign: 'center' }}>
             <p style={{ fontSize: '0.8rem', color: '#cbd5e1' }}>
-              Slip behind the Celadon velvet curtain to purchase contraband Override Balls, Shadow Shards, and Tonkotsu Ramen.
+              Slip behind the Celadon velvet curtain to purchase contraband Snag-Balls, Shadow Shards, and Tonkotsu Ramen.
             </p>
             <button
               type="button"
@@ -272,12 +272,14 @@ export default function WaypointAndRaidModal({
             <button
               type="button"
               className="btn-rocket"
-              disabled={!inRange || onCooldown || spinning}
+              disabled={!inRange || onCooldown || spinning || Boolean(lootSummary)}
               onClick={handleHijack}
               style={{ width: '100%', padding: '13px' }}
             >
               <Radio size={17} />
-              {onCooldown
+              {lootSummary
+                ? '✔ Siphoned — grid recharging'
+                : onCooldown
                 ? `Recharging Grid (${cooldownSec}s)`
                 : spinning
                 ? 'Siphoning Supply Cache...'

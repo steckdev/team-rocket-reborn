@@ -4,6 +4,7 @@ import ModalDialog from './ModalDialog';
 import { EXECUTIVES, getRankFromFavor, ROCKET_RANKS, SAGA_CHAPTERS } from '../data/sagaData';
 import { ExecutiveId, MoralLogEntry, SagaBranchChoice, SagaChapter } from '../types';
 import { sounds } from '../services/soundService';
+import { HEART_ROLES, getHeartRole, getNextHeartShift } from '../services/heartEngine';
 
 interface SagaHeadquartersModalProps {
   giovanniFavor: number;
@@ -34,12 +35,9 @@ export default function SagaHeadquartersModal({
 
   const rankInfo = getRankFromFavor(giovanniFavor);
 
-  const alignmentTitle =
-    humanityScore <= 30
-      ? '🌑 Sovereign of the Crimson Eclipse (Ruthless)'
-      : humanityScore >= 72
-      ? '🩵 Outlaw With a Heart of Gold (Anti-Hero)'
-      : '🎭 Phantom Syndicate Tactician (Pragmatic)';
+  const heartRole = getHeartRole(humanityScore);
+  const heartShift = getNextHeartShift(humanityScore);
+  const alignmentTitle = `${heartRole.badge} ${heartRole.label}`;
 
   return (
     <ModalDialog ariaLabelledBy="saga-hq-title" onClose={onClose} maxWidth="520px">
@@ -77,8 +75,41 @@ export default function SagaHeadquartersModal({
         <div className="glass-card" style={{ padding: '10px 12px', fontSize: '0.76rem' }}>
           <div style={{ fontWeight: 800, color: '#f8fafc' }}>{alignmentTitle}</div>
           <div style={{ color: '#94a3b8', marginTop: '3px' }}>
-            World Darkness Surge: <strong style={{ color: '#fb7185' }}>{worldDarknessIndex}%</strong> • Humanity:{' '}
+            Darkness <strong style={{ color: '#fb7185' }}>{worldDarknessIndex}%</strong> • Heart{' '}
             <strong style={{ color: '#7dd3fc' }}>{humanityScore}/100</strong>
+          </div>
+          <div style={{ color: '#cbd5e1', marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+            {heartRole.perks.map((perk) => (
+              <span
+                key={perk}
+                style={{ fontSize: '0.66rem', padding: '2px 8px', borderRadius: '999px', background: `${heartRole.color}22`, color: heartRole.color }}
+              >
+                {perk}
+              </span>
+            ))}
+          </div>
+          {heartShift && (
+            <div style={{ color: '#94a3b8', marginTop: '5px', fontSize: '0.68rem' }}>
+              {heartShift.delta} Heart {heartShift.toward.id === 'soft_rogue' ? 'more' : 'more'} → {heartShift.toward.badge} {heartShift.toward.label}
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: '4px', marginTop: '6px' }}>
+            {Object.values(HEART_ROLES).map((r) => (
+              <span
+                key={r.id}
+                style={{
+                  flex: 1,
+                  textAlign: 'center',
+                  fontSize: '0.62rem',
+                  padding: '3px 2px',
+                  borderRadius: '8px',
+                  border: `1px solid ${r.id === heartRole.id ? r.color : 'rgba(255,255,255,0.08)'}`,
+                  color: r.id === heartRole.id ? r.color : '#64748b'
+                }}
+              >
+                {r.badge} {r.range}
+              </span>
+            ))}
           </div>
         </div>
 

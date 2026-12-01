@@ -3,10 +3,7 @@ import confetti from 'canvas-confetti';
 import {
   X,
   Shield,
-  Zap,
-  Heart,
   Sparkles,
-  AlertTriangle,
   Flame,
   Swords,
   Coins,
@@ -14,6 +11,13 @@ import {
   RefreshCw
 } from 'lucide-react';
 import ModalDialog from './ModalDialog';
+import {
+  AnimatedPokemonSprite,
+  BattleVfxOverlay,
+  FloatingCombatPopup,
+  SlashEffectInstance,
+  SpriteSheetAnimator
+} from './AnimatedSprites';
 import {
   ActiveTrainerPokemon,
   CapturedPokemon,
@@ -23,9 +27,16 @@ import {
   Operative,
   TrainerEncounterSpawn
 } from '../types';
-import { getPokemonByDex, getTypeEffectiveness, TYPE_COLORS } from '../services/pokedexService';
+import {
+  getPokemonByDex,
+  getSnagSequenceSheet,
+  getTypeEffectiveness,
+  TYPE_COLORS
+} from '../services/pokedexService';
 import { ROCKET_ITEMS } from '../data/itemsData';
 import { EXECUTIVES } from '../data/sagaData';
+import { getShadowMeta } from '../services/shadowSurgeEngine';
+import { getHeartRole } from '../services/heartEngine';
 import { sounds } from '../services/soundService';
 import { haptics } from '../services/hapticsService';
 
@@ -38,6 +49,8 @@ interface TrainerEncounterModalProps {
   inventory: Record<string, number>;
   mottoLine1: string;
   mottoLine2: string;
+  humanityScore?: number;
+  motionPaused?: boolean;
   onConsumeItem: (itemId: string, qty?: number) => void;
   onCompleteEncounter: (result: {
     spawnId: string;
@@ -49,6 +62,9 @@ interface TrainerEncounterModalProps {
     usedDisguiseSurprise: boolean;
     recitedMotto: boolean;
     bonusStrayJoined?: boolean;
+    usedShadowSurge?: boolean;
+    infuseShadowOnSnag?: boolean;
+    mercyGift?: string | null;
   }) => void;
   onClose: () => void;
 }
@@ -58,7 +74,7 @@ type EncounterPhase =
   | 'reveal_drama' // Theatrical Motto Pose or Silent Shadow Ambush!
   | 'battle'       // Fast/Charged Move & Shield Trainer Battle!
   | 'dilemma'      // Emotional Post-Battle Heartstring Choice!
-  | 'snagging'     // Cybernetic Snag-Ball Override Wobble Sequence!
+  | 'snagging'     // Snag-Ball lock sequence!
   | 'resolution';  // Outcome summary & World Darkness / Conscience shift!
 
 export default function TrainerEncounterModal({
@@ -70,6 +86,8 @@ export default function TrainerEncounterModal({
   inventory,
   mottoLine1,
   mottoLine2,
+  humanityScore = 55,
+  motionPaused = false,
   onConsumeItem,
   onCompleteEncounter,
   onClose
@@ -83,7 +101,7 @@ export default function TrainerEncounterModal({
     (activeExecutiveId === 'petrel' && archetype.tier <= 4);
 
   const totalSurpriseBonus = isDisguiseEffective
-    ? disguise.surpriseBonus + operative.surpriseBonus + (activeExecutiveId === 'jessie_james' ? 0.15 : 0)
+    ? disguise.surpriseBonus + operative.surpriseBonus + (activeExecutiveId === 'jessie_james' ? 0.15 : 0) + (humanityScore > 30 && humanityScore < 70 ? 0.1 : 0)
     : operative.surpriseBonus * 0.5;
 
   const [phase, setPhase] = useState<EncounterPhase>('approach');
@@ -97,9 +115,10 @@ export default function TrainerEncounterModal({
   const [enemyStunUntil, setEnemyStunUntil] = useState<number>(0);
 
   const [playerIdx, setPlayerIdx] = useState<number>(0);
+  const heartRole = getHeartRole(humanityScore);
   const playerSquadMaxHp = squad.map((p) => {
     const sp = getPokemonByDex(p.dexNr);
-    return Math.round(95 + (p.cp / 18) + sp.stats.stamina * 0.42);
+    return Math.round((95 + p.cp / 18 + sp.stats.stamina * 0.42) * heartRole.squadHpMult);
   });
   const [playerHps, setPlayerHps] = useState<number[]>(playerSquadMaxHp);
   const [playerEnergy, setPlayerEnergy] = useState<number>(isDisguiseEffective ? 35 : 15);
@@ -107,8 +126,54 @@ export default function TrainerEncounterModal({
   const [shieldActiveNextHit, setShieldActiveNextHit] = useState<boolean>(false);
   const [ampActive, setAmpActive] = useState<boolean>(false);
   const [smokeSnagBonus, setSmokeSnagBonus] = useState<number>(0);
-  const [combatLog, setCombatLog] = useState<string>('Tap ATTACK rapidly to build Charged Move energy!');
-  const [enemyRecoil, setEnemyRecoil] = useState<boolean>(false);
+  const leadShadowMeta = getShadowMeta(squad[0]);
+  const [shadowSurgeGauge, setShadowSurgeGauge] = useState<number>(leadShadowMeta.startSurgeBonus);
+  const [surgeActiveUntil, setSurgeActiveUntil] = useState<number>(0);
+  const [triggeredSurgeInBattle, setTriggeredSurgeInBattle] = useState<boolean>(false);
+  const [infuseShadowOnSnag, setInfuseShadowOnSnag] = useState<boolean>(false);
+  const [combatLog, setCombatLog] = useState<string>('Tap Strike to charge Moves & Shadow Surge!');
+  const [enemyPose, setEnemyPose] = useState<'idle' | 'lunge_player' | 'recoil'>('idle');
+  const [playerPose, setPlayerPose] = useState<'idle' | 'lunge_enemy' | 'recoil' | 'shielded'>('idle');
+  const [slashes, setSlashes] = useState<SlashEffectInstance[]>([]);
+  const [popups, setPopups] = useState<FloatingCombatPopup[]>([]);
+  const [snagFrameIdx, setSnagFrameIdx] = useState<number>(0);
+  const [battleOver, setBattleOver] = useState<boolean>(false);
+  const [choiceLocked, setChoiceLocked] = useState<boolean>(false);
+
+  // Brief lock whenever the choice dialog opens so hurried battle taps can't pick an option.
+  useEffect(() => {
+    if (phase !== 'dilemma') return;
+    setChoiceLocked(true);
+    const t = setTimeout(() => setChoiceLocked(false), 1400);
+    return () => clearTimeout(t);
+  }, [phase]);
+
+  const spawnCombatVfx = (opts: {
+    target: 'enemy' | 'player';
+    moveType: string;
+    isCharged: boolean;
+    text: string;
+    subtext?: string;
+    color: string;
+  }) => {
+    const id = Date.now() + Math.floor(Math.random() * 10000);
+    setSlashes((prev) => [...prev.slice(-3), { id, moveType: opts.moveType, target: opts.target, isCharged: opts.isCharged }]);
+    setPopups((prev) => [
+      ...prev.slice(-3),
+      {
+        id,
+        text: opts.text,
+        subtext: opts.subtext,
+        color: opts.color,
+        target: opts.target,
+        isCharged: opts.isCharged
+      }
+    ]);
+    setTimeout(() => {
+      setSlashes((prev) => prev.filter((s) => s.id !== id));
+      setPopups((prev) => prev.filter((p) => p.id !== id));
+    }, 680);
+  };
 
   // Charged Move Overcharge Target Ring Minigame
   const [isOvercharging, setIsOvercharging] = useState<boolean>(false);
@@ -132,11 +197,14 @@ export default function TrainerEncounterModal({
     humanity: number;
     snaggedTarget?: ActiveTrainerPokemon;
     strayJoined?: boolean;
+    mercyGift?: string | null;
   } | null>(null);
 
   const activeEnemy = party[enemyIdx] || party[0];
-  const targetAcePokemon = party[party.length - 1]; // Their signature Pokémon at stake in the Moral Dilemma!
+  const targetAcePokemon = party[party.length - 1];
   const activePlayerMon = squad[playerIdx] || squad[0];
+  const activePlayerShadow = getShadowMeta(activePlayerMon);
+  const isSurgeActive = Date.now() < surgeActiveUntil;
   const activePlayerSpecies = getPokemonByDex(activePlayerMon.dexNr);
   const quickMove =
     activePlayerSpecies.quickMoves.find((m) => m.id === activePlayerMon.quickMoveId) ||
@@ -147,7 +215,7 @@ export default function TrainerEncounterModal({
 
   // Enemy autonomous attack loop during Battle Phase
   useEffect(() => {
-    if (phase !== 'battle') return;
+    if (phase !== 'battle' || battleOver) return;
 
     const timer = setInterval(() => {
       if (Date.now() < enemyStunUntil) {
@@ -166,6 +234,19 @@ export default function TrainerEncounterModal({
         if (isShielding) {
           setCombatLog(`🛡️ Rocket Protect Shield blocked ${activeEnemy.species.name}'s ${enemyMove?.name || 'attack'}!`);
           sounds.playUiTap();
+          setEnemyPose('lunge_player');
+          setPlayerPose('shielded');
+          spawnCombatVfx({
+            target: 'player',
+            moveType: 'Water',
+            isCharged: false,
+            text: '🛡️ BLOCKED!',
+            color: '#38bdf8'
+          });
+          setTimeout(() => {
+            setEnemyPose('idle');
+            setPlayerPose('idle');
+          }, 340);
           return false;
         }
 
@@ -174,21 +255,36 @@ export default function TrainerEncounterModal({
           Math.round((8 + archetype.tier * 4.5) * eff.multiplier * (isDisguiseEffective && enemyIdx === 0 ? 0.82 : 1.0))
         );
 
+        setEnemyPose('lunge_player');
+        setPlayerPose('recoil');
+        spawnCombatVfx({
+          target: 'player',
+          moveType: enemyMove?.type || 'Normal',
+          isCharged: false,
+          text: `-${rawDmg}`,
+          subtext: eff.label || undefined,
+          color: '#fb7185'
+        });
+        setTimeout(() => {
+          setEnemyPose('idle');
+          setPlayerPose('idle');
+        }, 300);
+
         setPlayerHps((prev) => {
           const updated = [...prev];
           updated[playerIdx] = Math.max(0, updated[playerIdx] - rawDmg);
+          setShadowSurgeGauge((g) => Math.min(100, g + 12));
 
           if (updated[playerIdx] === 0) {
             const nextAlive = updated.findIndex((hp, idx) => idx !== playerIdx && hp > 0);
             if (nextAlive !== -1) {
               setPlayerIdx(nextAlive);
-              setCombatLog(`💥 ${activePlayerSpecies.name} fainted! Next squad member deployed!`);
+              setCombatLog(`💥 ${activePlayerSpecies.name} down! Next partner out!`);
             } else {
-              // All player Pokemon fainted — Team Rocket blasts off!
               setPhase('resolution');
               setResolutionData({
-                headline: '💥 WE\'RE BLASTING OFF AGAIN!!',
-                storyText: `${archetype.name}'s ${activeEnemy.species.name} overwhelmed your squad! You retreat behind a emergency smoke pellet—power up your Hideout roster or equip a better Disguise!`,
+                headline: '💥 BLASTING OFF AGAIN!',
+                storyText: `${archetype.name} overwhelmed your squad. Train up or swap disguises!`,
                 outcome: 'lost',
                 credits: 0,
                 favor: -5,
@@ -204,7 +300,7 @@ export default function TrainerEncounterModal({
     }, 1950);
 
     return () => clearInterval(timer);
-  }, [phase, enemyIdx, playerIdx, enemyStunUntil, activeEnemy, activePlayerSpecies, archetype, isDisguiseEffective]);
+  }, [phase, battleOver, enemyIdx, playerIdx, enemyStunUntil, activeEnemy, activePlayerSpecies, archetype, isDisguiseEffective]);
 
   // Trigger Reveal
   const handleTriggerReveal = (mode: 'motto' | 'ambush') => {
@@ -232,15 +328,38 @@ export default function TrainerEncounterModal({
     setPhase('battle');
   };
 
+  // Trigger Shadow Surge Eruption (6s of +40% Shadow DMG, 2x Energy, Shield Pierce & +15% Snag Lock!)
+  const handleUnleashShadowSurge = (spendShard: boolean = false) => {
+    if (spendShard) {
+      if ((inventory.shadow_shards || 0) <= 0) return;
+      onConsumeItem('shadow_shards', 1);
+    } else if (shadowSurgeGauge < 100) {
+      return;
+    }
+    setShadowSurgeGauge(0);
+    setSurgeActiveUntil(Date.now() + 6500);
+    setTriggeredSurgeInBattle(true);
+    sounds.playRocketRevealSting();
+    haptics.encounter();
+    spawnCombatVfx({
+      target: 'player',
+      moveType: 'Ghost',
+      isCharged: true,
+      text: '🌑 SHADOW SURGE!',
+      subtext: '+40% ATK • SHIELD PIERCE',
+      color: '#e9d5ff'
+    });
+    setCombatLog('🌑 SHADOW SURGE ERUPTED! +40% ATK, 2x Energy & Shield Pierce!');
+  };
+
   // Player Fast Attack
   const handleFastAttack = () => {
-    if (phase !== 'battle') return;
+    if (phase !== 'battle' || battleOver) return;
+
     const eff = getTypeEffectiveness(quickMove.type, activeEnemy.species.primaryType, activeEnemy.species.secondaryType);
-    const shadowMult = activePlayerMon.isShadowBoosted
-      ? activeExecutiveId === 'archer'
-        ? 1.3
-        : 1.2
-      : 1.0;
+    const archerBonus = activePlayerShadow.stage > 0 && activeExecutiveId === 'archer' ? 1.12 : 1.0;
+    const surgeMult = isSurgeActive ? 1.4 : 1.0;
+    const shadowMult = activePlayerShadow.atkMult * archerBonus * surgeMult;
     const trustMult = 1 + activePlayerMon.trustLevel * 0.03;
     const ampMult = ampActive ? 1.35 : 1.0;
     const homesickPenalty = activePlayerMon.emotionalState === 'homesick' ? 0.9 : 1.0;
@@ -260,13 +379,30 @@ export default function TrainerEncounterModal({
 
     sounds.playAttackHit(false, eff.multiplier > 1.2);
     haptics.light();
-    setEnemyRecoil(true);
-    setTimeout(() => setEnemyRecoil(false), 220);
+    setPlayerPose('lunge_enemy');
+    setEnemyPose('recoil');
+    spawnCombatVfx({
+      target: 'enemy',
+      moveType: quickMove.type,
+      isCharged: false,
+      text: `-${dmg}`,
+      subtext: eff.label || undefined,
+      color: isSurgeActive ? '#e9d5ff' : eff.multiplier > 1.2 ? '#fde047' : '#ffffff'
+    });
+    setTimeout(() => {
+      setPlayerPose('idle');
+      setEnemyPose('idle');
+    }, 280);
 
-    const energyGain = Math.round(quickMove.energy * (operative.id === 'rook_scrap' ? 1.35 : 1.15));
+    const energyGain = Math.round(
+      quickMove.energy * (operative.id === 'rook_scrap' ? 1.35 : 1.15) * (isSurgeActive ? 1.85 : 1.0)
+    );
     setPlayerEnergy((prev) => Math.min(100, prev + energyGain));
+    if (!isSurgeActive) {
+      setShadowSurgeGauge((prev) => Math.min(100, Math.round(prev + 18 * activePlayerShadow.surgeGainMult * heartRole.surgeGainMult)));
+    }
     setCombatLog(
-      `${activePlayerMon.nickname || activePlayerSpecies.name} used ${quickMove.name}! (-${dmg} HP)${
+      `${activePlayerMon.nickname || activePlayerSpecies.name}: ${quickMove.name} (-${dmg})${
         eff.label ? ` • ${eff.label}` : ''
       }`
     );
@@ -276,7 +412,7 @@ export default function TrainerEncounterModal({
 
   // Player Charged Move -> Opens Interactive Overcharge Ring!
   const handleChargedAttack = () => {
-    if (phase !== 'battle' || playerEnergy < chargedMove.energy || isOvercharging) return;
+    if (phase !== 'battle' || battleOver || playerEnergy < chargedMove.energy || isOvercharging) return;
     setPlayerEnergy((prev) => Math.max(0, prev - chargedMove.energy));
     sounds.playUiTap();
     setOverchargeScale(1.75);
@@ -302,27 +438,21 @@ export default function TrainerEncounterModal({
   const resolveOverchargeStrike = (lockedScale: number) => {
     setIsOvercharging(false);
 
-    if (enemyShields > 0) {
-      setEnemyShields((s) => s - 1);
-      sounds.playUiTap();
-      setCombatLog(`⚠️ ${archetype.name} panicked and burned their Protect Shield against ${chargedMove.name}!`);
-      return;
-    }
-
     const distFromBullseye = Math.abs(lockedScale - 1.0);
     const timingTier =
       distFromBullseye <= 0.16
-        ? { label: '🔥 EXCELLENT SHADOW OVERCHARGE!', mult: 1.45 }
+        ? { label: '🔥 EXCELLENT!', mult: 1.45 }
         : distFromBullseye <= 0.34
-        ? { label: '⚡ GREAT OVERCHARGE!', mult: 1.25 }
-        : { label: '💥 NICE STRIKE!', mult: 1.1 };
+        ? { label: '⚡ GREAT!', mult: 1.25 }
+        : { label: '💥 NICE!', mult: 1.1 };
 
     const eff = getTypeEffectiveness(chargedMove.type, activeEnemy.species.primaryType, activeEnemy.species.secondaryType);
-    const shadowMult = activePlayerMon.isShadowBoosted ? 1.25 : 1.0;
+    const surgeMult = isSurgeActive ? 1.4 : 1.0;
+    const shadowMult = activePlayerShadow.atkMult * surgeMult;
     const bossMandate = activeExecutiveId === 'giovanni' ? 1.15 : 1.0;
     const ampMult = ampActive ? 1.35 : 1.0;
 
-    const dmg = Math.max(
+    const fullDmg = Math.max(
       28,
       Math.round(
         (chargedMove.power * 0.92 + activePlayerMon.cp / 42) *
@@ -335,15 +465,53 @@ export default function TrainerEncounterModal({
       )
     );
 
+    if (!isSurgeActive) {
+      setShadowSurgeGauge((prev) => Math.min(100, Math.round(prev + 28 * activePlayerShadow.surgeGainMult * heartRole.surgeGainMult)));
+    }
+
+    const pierceRatio = Math.max(activePlayerShadow.shieldPierce, isSurgeActive ? 0.38 : 0);
+
+    if (enemyShields > 0) {
+      setEnemyShields((s) => s - 1);
+      sounds.playUiTap();
+      setPlayerPose('lunge_enemy');
+      const pierceDmg = pierceRatio > 0 ? Math.max(9, Math.round(fullDmg * pierceRatio)) : 0;
+      spawnCombatVfx({
+        target: 'enemy',
+        moveType: pierceDmg > 0 ? 'Ghost' : 'Water',
+        isCharged: true,
+        text: pierceDmg > 0 ? `🌑 -${pierceDmg} PIERCE!` : '🛡️ SHIELD BREAK!',
+        color: pierceDmg > 0 ? '#e9d5ff' : '#38bdf8'
+      });
+      setTimeout(() => setPlayerPose('idle'), 300);
+      setCombatLog(
+        pierceDmg > 0
+          ? `🌑 Shadow Surge pierced ${archetype.name}'s Shield for ${pierceDmg} DMG!`
+          : `🛡️ Broke ${archetype.name}'s Protect Shield!`
+      );
+      if (pierceDmg > 0) applyDamageToEnemy(pierceDmg);
+      return;
+    }
+
     sounds.playAttackHit(true, eff.multiplier > 1.2 || timingTier.mult > 1.3);
     haptics.medium();
-    setEnemyRecoil(true);
-    setTimeout(() => setEnemyRecoil(false), 320);
+    setPlayerPose('lunge_enemy');
+    setEnemyPose('recoil');
+    spawnCombatVfx({
+      target: 'enemy',
+      moveType: chargedMove.type,
+      isCharged: true,
+      text: `-${fullDmg}!`,
+      subtext: timingTier.label,
+      color: isSurgeActive ? '#e9d5ff' : '#fbbf24'
+    });
+    setTimeout(() => {
+      setPlayerPose('idle');
+      setEnemyPose('idle');
+    }, 340);
 
-    setCombatLog(
-      `${timingTier.label} ${chargedMove.name} dealt ${dmg} DMG!${eff.label ? ` ${eff.label}` : ''}`
-    );
-    applyDamageToEnemy(dmg);
+    setCombatLog(`${timingTier.label} ${chargedMove.name} (-${fullDmg})${eff.label ? ` • ${eff.label}` : ''}`);
+    applyDamageToEnemy(fullDmg);
   };
 
   const applyDamageToEnemy = (dmg: number) => {
@@ -359,10 +527,13 @@ export default function TrainerEncounterModal({
             setCombatLog(`${archetype.name} desperately sent out ${party[nextIdx].species.name}!`);
           }, 420);
         } else {
-          // Trainer Defeated! Enter the Emotional Moral Dilemma Phase!
+          // Trainer Defeated! Freeze the battle controls, show a victory beat, THEN open the choice
+          // (so rapid battle taps can never land on a Snag / Toll / Spare button).
+          setBattleOver(true);
+          setCombatLog('🏁 Trainer defeated!');
           setTimeout(() => {
             setPhase('dilemma');
-          }, 500);
+          }, 1700);
         }
       }
       return next;
@@ -395,10 +566,11 @@ export default function TrainerEncounterModal({
     }
   };
 
-  // Compute Snag Override Chance
+  // Compute Snag Chance (+15% when Shadow Surge was unleashed!)
   const ballItem = ROCKET_ITEMS[selectedBallId] || ROCKET_ITEMS.snag_ball_mk1;
   const tierResistance = 1 - (archetype.tier - 1) * 0.11;
   const arianaBonus = activeExecutiveId === 'ariana' ? 0.22 : 0;
+  const surgeSnagBonus = triggeredSurgeInBattle ? 0.15 : 0;
   const snagProbability = Math.min(
     0.98,
     Math.max(
@@ -408,6 +580,8 @@ export default function TrainerEncounterModal({
         operative.snagRateBonus +
         totalSurpriseBonus * 0.35 +
         smokeSnagBonus +
+        surgeSnagBonus +
+        heartRole.snagBonus +
         arianaBonus
     )
   );
@@ -418,19 +592,29 @@ export default function TrainerEncounterModal({
     onConsumeItem(selectedBallId, 1);
     setPhase('snagging');
     setWobbleStep(0);
+    setSnagFrameIdx(0);
 
+    setTimeout(() => {
+      setSnagFrameIdx(1);
+    }, 320);
     setTimeout(() => {
       sounds.playSnagLockClick(1);
       setWobbleStep(1);
-    }, 600);
+      setSnagFrameIdx(2);
+    }, 680);
+    setTimeout(() => {
+      setSnagFrameIdx(3);
+    }, 1000);
     setTimeout(() => {
       sounds.playSnagLockClick(2);
       setWobbleStep(2);
-    }, 1250);
+      setSnagFrameIdx(4);
+    }, 1350);
     setTimeout(() => {
       sounds.playSnagLockClick(3);
       setWobbleStep(3);
-    }, 1900);
+      setSnagFrameIdx(5);
+    }, 1920);
 
     setTimeout(() => {
       const success = Math.random() <= snagProbability;
@@ -443,12 +627,14 @@ export default function TrainerEncounterModal({
         const favorGain = Math.round(
           archetype.favorOnSnag * (activeExecutiveId === 'giovanni' ? 1.25 : 1.0)
         );
-        const creditsGain = Math.round(archetype.baseCreditsReward * 0.65);
+        const creditsGain = Math.round(
+          archetype.baseCreditsReward * 0.65 * (heartRole.id === 'enforcer' ? heartRole.creditMult : 1)
+        );
 
         setResolutionData({
           headline: isHeartbreaking
-            ? `🌑 SNAG COMPLETE — ${targetAcePokemon.nickname || targetAcePokemon.species.name} Taken`
-            : `🔴 SNAG OVERRIDE SUCCESSFUL!`,
+            ? `🌑 SNAGGED — ${targetAcePokemon.nickname || targetAcePokemon.species.name}`
+            : `🔴 SNAGGED ${targetAcePokemon.species.name.toUpperCase()}!`,
           storyText: archetype.snagConsequenceText,
           outcome: 'snag',
           credits: creditsGain,
@@ -458,8 +644,7 @@ export default function TrainerEncounterModal({
         });
         setPhase('resolution');
       } else {
-        // Broke out — if player still has Snag-Balls, return to dilemma to try again or spare!
-        setCombatLog(`⚡ ${targetAcePokemon.species.name} resisted the override beam! Try a stronger Snag-Ball or Spare them!`);
+        setCombatLog(`⚡ ${targetAcePokemon.species.name} broke free! Try a stronger Snag-Ball or Spare!`);
         setPhase('dilemma');
       }
     }, 2450);
@@ -469,11 +654,12 @@ export default function TrainerEncounterModal({
     sounds.playUiTap();
     const panacheMult = activeExecutiveId === 'jessie_james' ? 1.25 : 1.0;
     const meowthPayday = operative.id === 'viper_cassidy' ? 1.2 : 1.0;
-    const credits = Math.round(archetype.baseCreditsReward * 1.45 * panacheMult * meowthPayday);
+    const tollMult = heartRole.id === 'trickster' ? heartRole.creditMult : 1;
+    const credits = Math.round(archetype.baseCreditsReward * 1.45 * panacheMult * meowthPayday * tollMult);
     const favor = Math.round(archetype.favorOnSnag * 0.48);
 
     setResolutionData({
-      headline: '💴 PROTECTION TOLL COLLECTED — PARTNER SPARED',
+      headline: '💴 TOLL COLLECTED — SPARED',
       storyText: archetype.extortReactionText,
       outcome: 'extort',
       credits,
@@ -485,19 +671,20 @@ export default function TrainerEncounterModal({
 
   const handleSecretMercy = () => {
     sounds.playMercyChime();
-    const strayRoll = Math.random() < (operative.id === 'rook_scrap' ? 0.35 : 0.22);
+    const baseStray = (operative.id === 'rook_scrap' ? 0.35 : 0.22) + Math.max(0, heartRole.mercyStrayBonus);
+    const strayRoll = heartRole.mercyStrayBonus < 0 ? false : Math.random() < baseStray;
     setResolutionData({
-      headline: '🩵 SECRET ROCKET MERCY — "TELL NO ONE."',
+      headline: '🩵 SPARED IN THE SMOKE',
       storyText:
         archetype.mercyReactionText +
-        (strayRoll
-          ? ' ✨ Wait—an alley-born Pokémon watching from the shadows was so moved by your honor that it voluntarily followed you back to the Hideout!'
-          : ''),
+        (heartRole.mercyGift ? ' 🍜 They press a thank-you snack into your hand.' : '') +
+        (strayRoll ? ' ✨ A stray Pokémon followed you home!' : ''),
       outcome: 'mercy',
       credits: Math.round(archetype.baseCreditsReward * 0.35),
       favor: Math.round(archetype.favorOnSnag * 0.25),
       humanity: archetype.humanityDeltaOnMercy,
-      strayJoined: strayRoll
+      strayJoined: strayRoll,
+      mercyGift: heartRole.mercyGift
     });
     setPhase('resolution');
   };
@@ -516,7 +703,10 @@ export default function TrainerEncounterModal({
       humanityDelta: resolutionData.humanity,
       usedDisguiseSurprise: isDisguiseEffective,
       recitedMotto,
-      bonusStrayJoined: resolutionData.strayJoined
+      bonusStrayJoined: resolutionData.strayJoined,
+      usedShadowSurge: triggeredSurgeInBattle,
+      infuseShadowOnSnag,
+      mercyGift: resolutionData.outcome === 'mercy' ? resolutionData.mercyGift : null
     });
   };
 
@@ -616,20 +806,22 @@ export default function TrainerEncounterModal({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', gap: '8px' }}>
-                  <div style={{ textAlign: 'center' }}>
-                    <img
-                      src={disguise.sprite}
+                  <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <SpriteSheetAnimator
+                      spritePath={disguise.sprite}
                       alt={disguise.name}
-                      style={{ width: '82px', height: '82px', objectFit: 'contain' }}
+                      size={84}
+                      paused={motionPaused}
                     />
                     <div style={{ fontSize: '0.64rem', color: '#6ee7b7', fontWeight: 800 }}>YOU (IN DISGUISE)</div>
                   </div>
                   <div style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 800 }}>•••</div>
-                  <div style={{ textAlign: 'center' }}>
-                    <img
-                      src={archetype.sprite}
+                  <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <SpriteSheetAnimator
+                      spritePath={archetype.sprite}
                       alt={archetype.name}
-                      style={{ width: '86px', height: '86px', objectFit: 'contain' }}
+                      size={86}
+                      paused={motionPaused}
                     />
                     <div style={{ fontSize: '0.64rem', color: '#fde047', fontWeight: 800 }}>{archetype.trainerClass.toUpperCase()}</div>
                   </div>
@@ -677,27 +869,22 @@ export default function TrainerEncounterModal({
               {/* Current Disguise Effectiveness Banner */}
               <div
                 style={{
-                  padding: '10px 12px',
+                  padding: '8px 12px',
                   borderRadius: '12px',
                   background: isDisguiseEffective ? 'rgba(16, 185, 129, 0.14)' : 'rgba(245, 158, 11, 0.12)',
                   border: isDisguiseEffective ? '1px solid rgba(16, 185, 129, 0.45)' : '1px solid rgba(245, 158, 11, 0.35)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '8px'
+                  fontSize: '0.75rem'
                 }}
               >
-                <div style={{ fontSize: '0.78rem' }}>
-                  <span style={{ marginRight: '6px' }}>{disguise.icon}</span>
-                  <strong>{disguise.name}:</strong>{' '}
-                  {isDisguiseEffective ? (
-                    <span style={{ color: '#34d399', fontWeight: 700 }}>
-                      COMPLETE FOOL! (+{Math.round(totalSurpriseBonus * 100)}% Surprise & Snag Lock!)
-                    </span>
-                  ) : (
-                    <span style={{ color: '#fbbf24' }}>They look slightly skeptical—check Wardrobe for a better costume!</span>
-                  )}
-                </div>
+                <span style={{ marginRight: '5px' }}>{disguise.icon}</span>
+                <strong>{disguise.name}:</strong>{' '}
+                {isDisguiseEffective ? (
+                  <span style={{ color: '#34d399', fontWeight: 700 }}>
+                    Fooled! (+{Math.round(totalSurpriseBonus * 100)}% Snag)
+                  </span>
+                ) : (
+                  <span style={{ color: '#fbbf24' }}>Skeptical — try another Disguise</span>
+                )}
               </div>
 
               {/* Action Choices */}
@@ -708,7 +895,7 @@ export default function TrainerEncounterModal({
                   onClick={() => handleTriggerReveal('motto')}
                   style={{ width: '100%', padding: '13px' }}
                 >
-                  🎭 RIP OFF DISGUISE & RECITE MOTTO! (5⚡ • +30 Energy)
+                  🎭 Reveal &amp; Motto! (5⚡ • +30 Energy)
                 </button>
                 <button
                   type="button"
@@ -716,7 +903,7 @@ export default function TrainerEncounterModal({
                   onClick={() => handleTriggerReveal('ambush')}
                   style={{ width: '100%', borderColor: 'rgba(168, 85, 247, 0.5)', color: '#e9d5ff' }}
                 >
-                  ⚡ Silent Shadow Ambush (5⚡ • -18% Enemy Lead HP)
+                  ⚡ Silent Ambush (5⚡ • -18% Enemy HP)
                 </button>
                 <button
                   type="button"
@@ -732,9 +919,9 @@ export default function TrainerEncounterModal({
                       recitedMotto: false
                     });
                   }}
-                  style={{ width: '100%', opacity: 0.82, fontSize: '0.78rem' }}
+                  style={{ width: '100%', opacity: 0.82, fontSize: '0.76rem' }}
                 >
-                  🚶 Tip Your Disguise Hat & Walk Away Peacefully
+                  🚶 Walk Away
                 </button>
               </div>
             </>
@@ -761,14 +948,15 @@ export default function TrainerEncounterModal({
                   <img
                     src={disguise.sprite}
                     alt="Tossed Disguise"
-                    style={{ width: '58px', height: '58px', objectFit: 'contain', opacity: 0.42, transform: 'rotate(-16deg)' }}
+                    className="animate-disguise-fling"
+                    style={{ width: '58px', height: '58px', objectFit: 'contain' }}
                   />
                   <span style={{ fontSize: '1.1rem' }}>💨➔</span>
-                  <img
-                    src={operative.sprite}
+                  <SpriteSheetAnimator
+                    spritePath={operative.sprite}
                     alt={operative.name}
-                    className="animate-float"
-                    style={{ width: '108px', height: '108px', objectFit: 'contain' }}
+                    size={108}
+                    paused={motionPaused}
                   />
                 </div>
                 {revealMode === 'motto' ? (
@@ -778,9 +966,6 @@ export default function TrainerEncounterModal({
                     </div>
                     <div className="font-cinzel" style={{ fontSize: '0.95rem', fontWeight: 800, color: '#fda4af', marginTop: '4px' }}>
                       “{mottoLine2}”
-                    </div>
-                    <div style={{ fontSize: '0.76rem', color: '#e9d5ff', marginTop: '8px', fontStyle: 'italic' }}>
-                      {disguise.comedicRevealLine}
                     </div>
                   </>
                 ) : (
@@ -826,6 +1011,13 @@ export default function TrainerEncounterModal({
                   backgroundPosition: 'center'
                 }}
               >
+                <BattleVfxOverlay
+                  slashes={slashes}
+                  popups={popups}
+                  smokeActive={Date.now() < enemyStunUntil}
+                  shadowSurgeActive={isSurgeActive}
+                />
+
                 {/* Enemy Row */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                   <div style={{ flex: 1 }}>
@@ -864,19 +1056,12 @@ export default function TrainerEncounterModal({
                     </div>
                   </div>
 
-                  <img
-                    src={activeEnemy.isShiny ? activeEnemy.species.shinyUrl : activeEnemy.species.spriteUrl}
-                    onError={(e) => {
-                      e.currentTarget.src = activeEnemy.species.fallbackSpriteUrl;
-                    }}
-                    alt={activeEnemy.species.name}
-                    className={enemyRecoil ? 'animate-hit-recoil' : 'animate-float'}
-                    style={{
-                      width: '92px',
-                      height: '92px',
-                      objectFit: 'contain',
-                      filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.75))'
-                    }}
+                  <AnimatedPokemonSprite
+                    species={activeEnemy.species}
+                    isShiny={activeEnemy.isShiny}
+                    size={96}
+                    combatPose={enemyPose}
+                    paused={motionPaused}
                   />
                 </div>
 
@@ -890,29 +1075,25 @@ export default function TrainerEncounterModal({
                     borderTop: '1px dashed rgba(255,255,255,0.15)'
                   }}
                 >
-                  <div style={{ position: 'relative' }}>
-                    <img
-                      src={activePlayerMon.isShiny ? activePlayerSpecies.shinyUrl : activePlayerSpecies.spriteUrl}
-                      onError={(e) => {
-                        e.currentTarget.src = activePlayerSpecies.fallbackSpriteUrl;
-                      }}
-                      alt={activePlayerSpecies.name}
-                      style={{
-                        width: '78px',
-                        height: '78px',
-                        objectFit: 'contain',
-                        filter: activePlayerMon.isShadowBoosted
-                          ? 'drop-shadow(0 0 14px rgba(168, 85, 247, 0.95))'
-                          : 'drop-shadow(0 6px 12px rgba(0,0,0,0.7))'
-                      }}
-                    />
-                  </div>
+                  <AnimatedPokemonSprite
+                    species={activePlayerSpecies}
+                    isShiny={activePlayerMon.isShiny}
+                    isBack
+                    size={86}
+                    isShadowBoosted={activePlayerMon.isShadowBoosted}
+                    shadowStage={activePlayerShadow.stage}
+                    surgeActive={isSurgeActive}
+                    combatPose={playerPose}
+                    paused={motionPaused}
+                  />
 
                   <div style={{ flex: 1, marginLeft: '12px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <span style={{ fontWeight: 800, fontSize: '0.88rem', color: '#fda4af' }}>
                         {activePlayerMon.nickname || activePlayerSpecies.name}{' '}
-                        {activePlayerMon.isShadowBoosted && '🌑'}
+                        {activePlayerShadow.badge && (
+                          <span style={{ fontSize: '0.66rem', color: '#e9d5ff' }}>{activePlayerShadow.badge}</span>
+                        )}
                       </span>
                       <span style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>CP {activePlayerMon.cp}</span>
                     </div>
@@ -999,17 +1180,86 @@ export default function TrainerEncounterModal({
                 )}
               </div>
 
+              {/* SHADOW SURGE GAUGE & ERUPTION TRIGGER */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '6px 10px',
+                  borderRadius: '12px',
+                  background: isSurgeActive
+                    ? 'linear-gradient(90deg, rgba(147, 51, 234, 0.38), rgba(225, 29, 72, 0.38))'
+                    : 'rgba(18, 12, 32, 0.85)',
+                  border: isSurgeActive
+                    ? '1.5px solid #e9d5ff'
+                    : shadowSurgeGauge >= 100
+                    ? '1.5px solid #c084fc'
+                    : '1px solid rgba(168, 85, 247, 0.35)'
+                }}
+              >
+                <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#e9d5ff', whiteSpace: 'nowrap' }}>
+                  🌑 {isSurgeActive ? 'SURGING!' : `Surge ${shadowSurgeGauge}%`}
+                </span>
+                <div
+                  style={{
+                    flex: 1,
+                    height: '8px',
+                    borderRadius: '999px',
+                    background: 'rgba(0,0,0,0.6)',
+                    overflow: 'hidden'
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${isSurgeActive ? 100 : shadowSurgeGauge}%`,
+                      height: '100%',
+                      background: 'linear-gradient(90deg, #9333ea, #e11d48, #fbbf24)',
+                      transition: 'width 0.18s ease'
+                    }}
+                  />
+                </div>
+                {shadowSurgeGauge >= 100 && !isSurgeActive ? (
+                  <button
+                    type="button"
+                    onClick={() => handleUnleashShadowSurge(false)}
+                    className="btn-rocket"
+                    style={{
+                      padding: '5px 10px',
+                      fontSize: '0.68rem',
+                      background: 'linear-gradient(135deg, #7e22ce, #e11d48)'
+                    }}
+                  >
+                    🌑 SURGE!
+                  </button>
+                ) : !isSurgeActive && (inventory.shadow_shards || 0) > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => handleUnleashShadowSurge(true)}
+                    className="btn-secondary"
+                    style={{
+                      padding: '4px 8px',
+                      fontSize: '0.65rem',
+                      borderColor: 'rgba(192, 132, 252, 0.55)',
+                      color: '#e9d5ff'
+                    }}
+                  >
+                    🔮 Ignite (1)
+                  </button>
+                ) : null}
+              </div>
+
               {/* Combat Feed */}
               <div
                 style={{
-                  padding: '8px 12px',
+                  padding: '6px 10px',
                   borderRadius: '10px',
                   background: 'rgba(0,0,0,0.45)',
                   border: '1px solid rgba(255,255,255,0.08)',
-                  fontSize: '0.76rem',
+                  fontSize: '0.74rem',
                   color: '#fde047',
                   textAlign: 'center',
-                  minHeight: '36px',
+                  minHeight: '32px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
@@ -1023,6 +1273,7 @@ export default function TrainerEncounterModal({
                 <button
                   type="button"
                   className="btn-rocket"
+                  disabled={battleOver}
                   onClick={handleFastAttack}
                   style={{
                     padding: '14px 10px',
@@ -1038,7 +1289,7 @@ export default function TrainerEncounterModal({
                 <button
                   type="button"
                   className="btn-rocket"
-                  disabled={playerEnergy < chargedMove.energy}
+                  disabled={playerEnergy < chargedMove.energy || battleOver}
                   onClick={handleChargedAttack}
                   style={{
                     padding: '14px 10px',
@@ -1117,13 +1368,13 @@ export default function TrainerEncounterModal({
           )}
 
           {/* ===============================================================
-              PHASE 4: THE EMOTIONAL MORAL DILEMMA — "WILL YOU SNAG THEIR POKÉMON?"
+              PHASE 4: CONCISE MORAL DILEMMA — "SNAG, TOLL, OR SPARE?"
               =============================================================== */}
           {phase === 'dilemma' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div
                 style={{
-                  padding: '14px',
+                  padding: '12px',
                   borderRadius: '16px',
                   background:
                     archetype.moralWeight === 'heartbreaking'
@@ -1137,65 +1388,49 @@ export default function TrainerEncounterModal({
                       : '1.5px solid rgba(251, 113, 133, 0.45)'
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#fde047', letterSpacing: '0.06em' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#fde047', letterSpacing: '0.05em' }}>
                     {archetype.isOnlyPokemon
-                      ? '💔 DECISION POINT: WILL YOU TAKE THEIR ONLY POKÉMON?'
+                      ? '💔 TAKE THEIR ONLY POKÉMON?'
                       : archetype.moralWeight === 'arrogant_jerk'
-                      ? '🔥 LIBERATION OPPORTUNITY: ARROGANT TRAINER DEFEATED'
-                      : '⚖️ ROCKET VERDICT: THE TRAINER IS AT YOUR MERCY'}
+                      ? '🔥 ARROGANT RIVAL DEFEATED'
+                      : '⚖️ ROCKET CHOICE'}
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                   <img
                     src={archetype.sprite}
                     alt={archetype.name}
-                    style={{ width: '68px', height: '68px', objectFit: 'contain', flexShrink: 0 }}
+                    style={{ width: '62px', height: '62px', objectFit: 'contain', flexShrink: 0 }}
                   />
-                  <p style={{ fontSize: '0.82rem', color: '#f8fafc', fontStyle: 'italic', lineHeight: 1.45 }}>
+                  <p style={{ fontSize: '0.82rem', color: '#f8fafc', fontStyle: 'italic', lineHeight: 1.4 }}>
                     {archetype.defeatPlea}
                   </p>
-                </div>
-
-                <div
-                  style={{
-                    marginTop: '10px',
-                    padding: '8px 10px',
-                    borderRadius: '10px',
-                    background: 'rgba(0,0,0,0.42)',
-                    fontSize: '0.75rem',
-                    color: '#cbd5e1',
-                    lineHeight: 1.4
-                  }}
-                >
-                  <AlertTriangle size={13} style={{ display: 'inline', verticalAlign: '-2px', marginRight: '5px', color: '#fbbf24' }} />
-                  {archetype.heartstringDetail}
                 </div>
               </div>
 
               {/* Target Pokemon Card & Snag-Ball Selector */}
-              <div className="glass-card" style={{ padding: '12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+              <div className="glass-card" style={{ padding: '10px 12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <img
-                      src={targetAcePokemon.isShiny ? targetAcePokemon.species.shinyUrl : targetAcePokemon.species.spriteUrl}
-                      onError={(e) => {
-                        e.currentTarget.src = targetAcePokemon.species.fallbackSpriteUrl;
-                      }}
-                      alt={targetAcePokemon.species.name}
-                      style={{ width: '56px', height: '56px', objectFit: 'contain' }}
+                    <AnimatedPokemonSprite
+                      species={targetAcePokemon.species}
+                      isShiny={targetAcePokemon.isShiny}
+                      size={54}
+                      paused={motionPaused}
                     />
                     <div>
-                      <div style={{ fontWeight: 800, fontSize: '0.9rem' }}>
+                      <div style={{ fontWeight: 800, fontSize: '0.88rem' }}>
                         {targetAcePokemon.nickname
                           ? `"${targetAcePokemon.nickname}" (${targetAcePokemon.species.name})`
                           : targetAcePokemon.species.name}{' '}
                         {targetAcePokemon.isShiny && '✨'}
                       </div>
-                      <div style={{ fontSize: '0.73rem', color: '#94a3b8' }}>
-                        CP {targetAcePokemon.cp} • Snag Lock Chance:{' '}
+                      <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                        CP {targetAcePokemon.cp} • Lock:{' '}
                         <strong style={{ color: '#fb7185' }}>{Math.round(snagProbability * 100)}%</strong>
+                        {triggeredSurgeInBattle && <span style={{ color: '#e9d5ff' }}> (🌑 +15%)</span>}
                       </div>
                     </div>
                   </div>
@@ -1211,12 +1446,12 @@ export default function TrainerEncounterModal({
                       <button
                         key={bId}
                         type="button"
-                        disabled={count <= 0}
+                        disabled={count <= 0 || choiceLocked}
                         onClick={() => setSelectedBallId(bId)}
                         style={{
                           padding: '6px',
                           borderRadius: '10px',
-                          border: selected ? '1.5px solid #fb7185' : '1px solid rgba(255,255,255,0.12)',
+                          border: selected ? '1.5px solid #fb7185' : '1.5px solid rgba(255,255,255,0.12)',
                           background: selected ? 'rgba(225, 29, 72, 0.22)' : 'rgba(0,0,0,0.35)',
                           color: '#f8fafc',
                           fontSize: '0.68rem',
@@ -1226,7 +1461,7 @@ export default function TrainerEncounterModal({
                       >
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
                           {item.sprite ? (
-                            <img src={item.sprite} alt={item.name} style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+                            <img src={item.sprite} alt={item.name} style={{ width: '22px', height: '22px', objectFit: 'contain' }} />
                           ) : (
                             item.icon
                           )}
@@ -1241,88 +1476,131 @@ export default function TrainerEncounterModal({
                 </div>
               </div>
 
+              {/* HEART ROLE STRIP — your style shapes the perks */}
+              <div
+                style={{
+                  padding: '6px 10px',
+                  borderRadius: '10px',
+                  background: 'rgba(0,0,0,0.4)',
+                  border: `1px solid ${heartRole.color}55`,
+                  fontSize: '0.7rem',
+                  color: heartRole.color,
+                  fontWeight: 700,
+                  textAlign: 'center'
+                }}
+              >
+                {heartRole.badge} {heartRole.label}:{' '}
+                <span style={{ color: '#cbd5e1', fontWeight: 500 }}>{heartRole.perks.slice(0, 3).join(' • ')}</span>
+              </div>
+              {choiceLocked && (
+                <div style={{ fontSize: '0.7rem', color: '#94a3b8', textAlign: 'center' }}>⏳ Take a breath… choose in a moment</div>
+              )}
+
               {/* THE THREE MORAL CHOICES */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
                 <button
                   type="button"
                   className="btn-rocket"
-                  disabled={(inventory[selectedBallId] || 0) <= 0}
+                  disabled={(inventory[selectedBallId] || 0) <= 0 || choiceLocked}
                   onClick={handleLaunchSnag}
                   style={{ width: '100%', padding: '12px 14px', justifyContent: 'space-between' }}
                 >
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Flame size={17} />
-                    {archetype.isOnlyPokemon
-                      ? `SNAG THEIR ONLY POKÉMON (${targetAcePokemon.species.name})`
-                      : `OVERRIDE & SNAG ${targetAcePokemon.species.name.toUpperCase()}`}
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                    <Flame size={16} />
+                    Snag {targetAcePokemon.nickname || targetAcePokemon.species.name}
+                    {archetype.isOnlyPokemon ? ' (Only)' : ''}
                   </span>
                   <span style={{ fontSize: '0.68rem', opacity: 0.92 }}>
-                    +{archetype.favorOnSnag} Favor • {archetype.humanityDeltaOnSnag >= 0 ? `+${archetype.humanityDeltaOnSnag}` : archetype.humanityDeltaOnSnag} Heart
+                    +{archetype.favorOnSnag}👑 • {archetype.humanityDeltaOnSnag >= 0 ? `+${archetype.humanityDeltaOnSnag}` : archetype.humanityDeltaOnSnag}🩵
                   </span>
                 </button>
 
                 <button
                   type="button"
                   className="btn-secondary"
+                  disabled={choiceLocked}
                   onClick={handleExtortAndSpare}
                   style={{
                     width: '100%',
-                    padding: '11px 14px',
+                    padding: '10px 14px',
                     justifyContent: 'space-between',
                     borderColor: 'rgba(251, 191, 36, 0.45)',
                     color: '#fef08a'
                   }}
                 >
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Coins size={16} /> Shake Down Rocket Toll & Leave Partner
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                    <Coins size={15} /> Take Toll &amp; Leave Partner
                   </span>
-                  <span style={{ fontSize: '0.68rem' }}>
-                    +💴 {Math.round(archetype.baseCreditsReward * 1.45)}
-                  </span>
+                  <span style={{ fontSize: '0.68rem' }}>+💴 {Math.round(archetype.baseCreditsReward * 1.45)}</span>
                 </button>
 
                 <button
                   type="button"
                   className="btn-secondary"
+                  disabled={choiceLocked}
                   onClick={handleSecretMercy}
                   style={{
                     width: '100%',
-                    padding: '11px 14px',
+                    padding: '10px 14px',
                     justifyContent: 'space-between',
                     borderColor: 'rgba(56, 189, 248, 0.45)',
                     color: '#bae6fd'
                   }}
                 >
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <HandHeart size={16} /> Secret Mercy: Toss Potion & Vanish
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                    <HandHeart size={15} /> Spare &amp; Toss Potion
                   </span>
-                  <span style={{ fontSize: '0.68rem' }}>
-                    +{archetype.humanityDeltaOnMercy} Humanity
-                  </span>
+                  <span style={{ fontSize: '0.68rem' }}>+{archetype.humanityDeltaOnMercy}🩵</span>
                 </button>
               </div>
             </div>
           )}
 
           {/* ===============================================================
-              PHASE 5: CYBERNETIC SNAG-BALL OVERRIDE ANIMATION
+              PHASE 5: 6-FRAME SNAG-BALL LOCK ANIMATION
               =============================================================== */}
           {phase === 'snagging' && (
-            <div style={{ padding: '28px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
-              <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#fb7185', letterSpacing: '0.1em' }}>
-                OVERRIDING TRAINER ID FREQUENCY...
+            <div style={{ padding: '22px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+              <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#fb7185', letterSpacing: '0.1em' }}>
+                🌑 SHADOW SNAG LOCKING...
               </div>
-              <img
-                src={
-                  wobbleStep === 0
-                    ? '/sprites/items/snag_vortex.png'
-                    : ROCKET_ITEMS[selectedBallId]?.sprite || '/sprites/items/snag_ball.png'
-                }
-                alt="Snag-Ball Override"
-                key={wobbleStep}
-                className="animate-snag-wobble"
-                style={{ width: '132px', height: '132px', objectFit: 'contain' }}
-              />
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '144px', width: '100%' }}>
+                {snagFrameIdx <= 1 && (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        position: 'absolute',
+                        width: '120px',
+                        height: '6px',
+                        borderRadius: '999px',
+                        background: 'linear-gradient(90deg, #e11d48, #a855f7, #ffffff)',
+                        boxShadow: '0 0 18px #e11d48',
+                        transform: 'rotate(-14deg)'
+                      }}
+                    />
+                    <div style={{ position: 'absolute', right: '26px', top: '4px' }}>
+                      <AnimatedPokemonSprite
+                        species={targetAcePokemon.species}
+                        isShiny={targetAcePokemon.isShiny}
+                        size={74}
+                        combatPose="snag_absorb"
+                        paused={motionPaused}
+                      />
+                    </div>
+                  </>
+                )}
+                <SpriteSheetAnimator
+                  spritePath={ROCKET_ITEMS[selectedBallId]?.sprite || '/sprites/items/snag_ball.png'}
+                  sheetPathOverride={getSnagSequenceSheet(selectedBallId)}
+                  alt="Snag-Ball lock sequence"
+                  size={132}
+                  frames={6}
+                  frameIndex={snagFrameIdx}
+                  key={wobbleStep}
+                  className={wobbleStep > 0 ? 'animate-snag-wobble' : ''}
+                />
+              </div>
               <div style={{ display: 'flex', gap: '10px' }}>
                 {[1, 2, 3].map((n) => (
                   <span
@@ -1332,59 +1610,147 @@ export default function TrainerEncounterModal({
                       height: '14px',
                       borderRadius: '50%',
                       background: wobbleStep >= n ? '#e11d48' : 'rgba(255,255,255,0.15)',
-                      boxShadow: wobbleStep >= n ? '0 0 12px #e11d48' : 'none'
+                      boxShadow: wobbleStep >= n ? '0 0 12px #e11d48' : 'none',
+                      transform: wobbleStep === n ? 'scale(1.25)' : 'scale(1)',
+                      transition: 'transform 0.2s ease, background-color 0.2s ease'
                     }}
                   />
                 ))}
               </div>
-              <p style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
-                {wobbleStep === 0
-                  ? 'Severing original PokéBall registration...'
-                  : `Locking crimson containment seal (${wobbleStep}/3)...`}
+              <p style={{ fontSize: '0.76rem', color: '#94a3b8' }}>
+                {wobbleStep === 0 ? 'Pulling into Snag vortex...' : `Seal ${wobbleStep}/3`}
               </p>
             </div>
           )}
 
           {/* ===============================================================
-              PHASE 6: RESOLUTION & CONSCIENCE LEDGER IMPACT
+              PHASE 6: VISUAL RESOLUTION CARD + INSTANT SHADOW INFUSION
               =============================================================== */}
           {phase === 'resolution' && resolutionData && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', textAlign: 'center' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', textAlign: 'center' }}>
               <div
                 style={{
-                  padding: '16px',
+                  padding: '14px',
                   borderRadius: '16px',
-                  background: 'rgba(255,255,255,0.04)',
-                  border: '1px solid rgba(251, 113, 133, 0.4)'
+                  background: infuseShadowOnSnag
+                    ? 'radial-gradient(circle at 50% 30%, rgba(126, 34, 206, 0.36), rgba(12, 8, 22, 0.92))'
+                    : 'rgba(255,255,255,0.04)',
+                  border: infuseShadowOnSnag ? '1.5px solid #c084fc' : '1px solid rgba(251, 113, 133, 0.4)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '8px'
                 }}
               >
-                <h2 className="font-display" style={{ fontSize: '0.96rem', color: '#fda4af' }}>
+                {resolutionData.snaggedTarget && (
+                  <>
+                    <AnimatedPokemonSprite
+                      species={resolutionData.snaggedTarget.species}
+                      isShiny={resolutionData.snaggedTarget.isShiny}
+                      size={94}
+                      shadowStage={infuseShadowOnSnag ? 1 : 0}
+                      surgeActive={infuseShadowOnSnag}
+                      paused={motionPaused}
+                    />
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                      <span
+                        style={{
+                          fontSize: '0.66rem',
+                          fontWeight: 800,
+                          padding: '2px 9px',
+                          borderRadius: '999px',
+                          background: archetype.isOnlyPokemon
+                            ? 'rgba(127, 29, 29, 0.7)'
+                            : archetype.moralWeight === 'arrogant_jerk'
+                            ? 'rgba(6, 95, 70, 0.7)'
+                            : 'rgba(12, 74, 110, 0.7)',
+                          color: archetype.isOnlyPokemon ? '#fde047' : '#7dd3fc'
+                        }}
+                      >
+                        {archetype.isOnlyPokemon ? '💔 Homesick' : archetype.moralWeight === 'arrogant_jerk' ? '🔥 Eager' : '🤝 Recruited'}
+                      </span>
+                      {infuseShadowOnSnag && (
+                        <span
+                          style={{
+                            fontSize: '0.66rem',
+                            fontWeight: 800,
+                            padding: '2px 9px',
+                            borderRadius: '999px',
+                            background: 'rgba(88, 28, 135, 0.8)',
+                            color: '#e9d5ff'
+                          }}
+                        >
+                          🌑 Shadow I (+18% ATK)
+                        </span>
+                      )}
+                    </div>
+                  </>
+                )}
+
+                <h2 className="font-display" style={{ fontSize: '0.94rem', color: '#fda4af' }}>
                   {resolutionData.headline}
                 </h2>
-                <p style={{ fontSize: '0.83rem', color: '#e2e8f0', marginTop: '8px', lineHeight: 1.5 }}>
-                  {resolutionData.storyText}
-                </p>
+                {(() => {
+                  const parts = resolutionData.storyText.split(/(?<=[.!?])\s+/);
+                  const first = parts[0];
+                  const rest = parts.slice(1).join(' ');
+                  return (
+                    <>
+                      <p style={{ fontSize: '0.8rem', color: '#e2e8f0', lineHeight: 1.4 }}>{first}</p>
+                      {rest && (
+                        <details style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
+                          <summary style={{ cursor: 'pointer' }}>More</summary>
+                          <p style={{ marginTop: '4px', lineHeight: 1.4 }}>{rest}</p>
+                        </details>
+                      )}
+                    </>
+                  );
+                })()}
+
+                {/* Instant Post-Snag Shadow Surge Infusion! */}
+                {resolutionData.outcome === 'snag' && !infuseShadowOnSnag && (inventory.shadow_shards || 0) >= 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onConsumeItem('shadow_shards', 1);
+                      setInfuseShadowOnSnag(true);
+                      sounds.playRocketRevealSting();
+                      haptics.medium();
+                    }}
+                    className="btn-secondary"
+                    style={{
+                      marginTop: '4px',
+                      padding: '8px 14px',
+                      fontSize: '0.74rem',
+                      borderColor: '#c084fc',
+                      color: '#f3e8ff',
+                      background: 'rgba(88, 28, 135, 0.42)'
+                    }}
+                  >
+                    🌑 Infuse Shadow I Now (1🔮 Shard • +45 CP)
+                  </button>
+                )}
               </div>
 
               {/* Rewards & Moral Shift Pills */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
-                <div className="glass-card" style={{ padding: '10px' }}>
-                  <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>CREDITS</div>
-                  <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#fbbf24', marginTop: '2px' }}>
+                <div className="glass-card" style={{ padding: '9px' }}>
+                  <div style={{ fontSize: '0.64rem', color: '#94a3b8' }}>CREDITS</div>
+                  <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#fbbf24', marginTop: '2px' }}>
                     +💴 {resolutionData.credits}
                   </div>
                 </div>
-                <div className="glass-card" style={{ padding: '10px' }}>
-                  <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>GIOVANNI FAVOR</div>
-                  <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#fb7185', marginTop: '2px' }}>
+                <div className="glass-card" style={{ padding: '9px' }}>
+                  <div style={{ fontSize: '0.64rem', color: '#94a3b8' }}>FAVOR</div>
+                  <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#fb7185', marginTop: '2px' }}>
                     {resolutionData.favor >= 0 ? `+${resolutionData.favor}` : resolutionData.favor} 👑
                   </div>
                 </div>
-                <div className="glass-card" style={{ padding: '10px' }}>
-                  <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>HUMANITY</div>
+                <div className="glass-card" style={{ padding: '9px' }}>
+                  <div style={{ fontSize: '0.64rem', color: '#94a3b8' }}>HEART</div>
                   <div
                     style={{
-                      fontSize: '0.95rem',
+                      fontSize: '0.92rem',
                       fontWeight: 800,
                       color: resolutionData.humanity >= 0 ? '#38bdf8' : '#c084fc',
                       marginTop: '2px'
@@ -1397,7 +1763,7 @@ export default function TrainerEncounterModal({
               </div>
 
               <button type="button" className="btn-rocket" onClick={finishAndClose} autoFocus style={{ width: '100%', padding: '13px' }}>
-                <Sparkles size={16} /> Return to Kanto Streets
+                <Sparkles size={16} /> Back to Streets
               </button>
             </div>
           )}

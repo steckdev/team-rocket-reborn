@@ -123,7 +123,7 @@ export const EXECUTIVES: Record<ExecutiveId, ExecutiveInfo> = {
     title: 'Crimson Matriarch',
     division: 'Elite Snag Operations',
     quote: '"Mercy doesn\'t fund safe-houses, darling. If a trainer can\'t defend their Pokémon, they never deserved to hold its PokéBall."',
-    philosophy: 'Elegance backed by merciless efficiency. Target rare evolutions, override their PokéBalls cleanly, and make Kanto bow.',
+    philosophy: 'Elegance backed by merciless efficiency. Target rare evolutions, snag their PokéBalls cleanly, and make Kanto bow.',
     emoji: '👠🩸',
     sprite: '/sprites/executives/ariana.png',
     accentColor: '#fb7185',

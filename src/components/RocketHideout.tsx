@@ -16,8 +16,10 @@ import {
 import { CapturedPokemon, EmotionalState, WorkbenchSlot } from '../types';
 import { getPokemonByDex } from '../services/pokedexService';
 import { getCalibratedEvolutionCandy, getPowerUpCost } from '../services/pokemonGrindEngine';
+import { getShadowMeta } from '../services/shadowSurgeEngine';
 import { GADGET_RECIPES, ROCKET_ITEMS } from '../data/itemsData';
 import { sounds } from '../services/soundService';
+import { AnimatedPokemonSprite } from './AnimatedSprites';
 
 interface RocketHideoutProps {
   roster: CapturedPokemon[];
@@ -26,12 +28,14 @@ interface RocketHideoutProps {
   inventory: Record<string, number>;
   candiesByDex: Record<number, number>;
   workbenches: WorkbenchSlot[];
+  motionPaused?: boolean;
   onToggleSquadMember: (instanceId: string) => void;
   onSetPartner: (instanceId: string) => void;
   onFeedRation: (instanceId: string, rationItemId: string) => void;
   onPowerUp: (instanceId: string) => void;
   onEvolve: (instanceId: string, toDexNr: number, candyCost: number) => void;
   onShadowOverclock: (instanceId: string) => void;
+  onCalmShadow: (instanceId: string) => void;
   onMidnightReturnToOwner: (instanceId: string) => void;
   onDispatchToGiovanniHQ: (instanceId: string) => void;
   onBuyBlackMarketItem: (itemId: string, cost: number) => void;
@@ -39,12 +43,12 @@ interface RocketHideoutProps {
 }
 
 const EMOTIONAL_BADGES: Record<EmotionalState, { label: string; color: string; bg: string }> = {
-  homesick: { label: '💔 Homesick', color: '#fde047', bg: 'rgba(127, 29, 29, 0.65)' },
-  shadow_overclocked: { label: '🌑 Shadow-Surge', color: '#e9d5ff', bg: 'rgba(88, 28, 135, 0.7)' },
-  liberated: { label: '🔥 Liberated', color: '#6ee7b7', bg: 'rgba(6, 95, 70, 0.65)' },
-  reconciled: { label: '🤝 Loyal Partner', color: '#7dd3fc', bg: 'rgba(12, 74, 110, 0.65)' },
-  loyal_stray: { label: '🌟 Alley Recruit', color: '#fde047', bg: 'rgba(120, 53, 15, 0.65)' },
-  starter_partner: { label: '🚀 Day-1 Ace', color: '#fda4af', bg: 'rgba(136, 19, 55, 0.65)' }
+  homesick: { label: '💔 Homesick', color: '#fde047', bg: 'rgba(127, 29, 29, 0.7)' },
+  shadow_overclocked: { label: '🌑 Shadow', color: '#e9d5ff', bg: 'rgba(88, 28, 135, 0.75)' },
+  liberated: { label: '🔥 Eager', color: '#6ee7b7', bg: 'rgba(6, 95, 70, 0.7)' },
+  reconciled: { label: '🤝 Loyal', color: '#7dd3fc', bg: 'rgba(12, 74, 110, 0.7)' },
+  loyal_stray: { label: '🌟 Stray', color: '#fde047', bg: 'rgba(120, 53, 15, 0.7)' },
+  starter_partner: { label: '🚀 Starter', color: '#fda4af', bg: 'rgba(136, 19, 55, 0.7)' }
 };
 
 export default function RocketHideout({
@@ -53,12 +57,14 @@ export default function RocketHideout({
   partnerId,
   inventory,
   candiesByDex,
+  motionPaused = false,
   onToggleSquadMember,
   onSetPartner,
   onFeedRation,
   onPowerUp,
   onEvolve,
   onShadowOverclock,
+  onCalmShadow,
   onMidnightReturnToOwner,
   onDispatchToGiovanniHQ,
   onBuyBlackMarketItem,
@@ -176,7 +182,15 @@ export default function RocketHideout({
               const sp = getPokemonByDex(mon.dexNr);
               const inSquad = squadIds.includes(mon.instanceId);
               const isPartner = partnerId === mon.instanceId;
-              const badge = EMOTIONAL_BADGES[mon.emotionalState];
+              const sMeta = getShadowMeta(mon);
+              const badge =
+                sMeta.stage >= 1 && mon.emotionalState !== 'homesick'
+                  ? {
+                      label: sMeta.badge,
+                      color: sMeta.stage >= 3 ? '#fda4af' : '#e9d5ff',
+                      bg: sMeta.stage >= 3 ? 'rgba(136, 19, 55, 0.8)' : 'rgba(88, 28, 135, 0.78)'
+                    }
+                  : EMOTIONAL_BADGES[mon.emotionalState];
 
               return (
                 <button
@@ -197,7 +211,7 @@ export default function RocketHideout({
                     gap: '4px',
                     cursor: 'pointer',
                     color: '#f8fafc',
-                    border: inSquad ? '2px solid #fb7185' : '1px solid rgba(255,255,255,0.12)',
+                    border: inSquad ? '2px solid #fb7185' : '2px solid rgba(255,255,255,0.1)',
                     backgroundImage: `linear-gradient(180deg, rgba(10, 8, 18, 0.35), rgba(10, 8, 18, 0.9)), url(${sp.backgroundUrl})`,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
@@ -209,7 +223,7 @@ export default function RocketHideout({
                     <span>
                       {inSquad && '⚔️'}
                       {isPartner && '👣'}
-                      {mon.isShadowBoosted && '🌑'}
+                      {sMeta.stage >= 3 ? '🟣' : sMeta.stage >= 1 ? '🌑' : ''}
                     </span>
                   </div>
 
@@ -223,7 +237,12 @@ export default function RocketHideout({
                       width: '64px',
                       height: '64px',
                       objectFit: 'contain',
-                      filter: mon.isShadowBoosted ? 'drop-shadow(0 0 10px #a855f7)' : undefined
+                      filter:
+                        sMeta.stage >= 3
+                          ? 'drop-shadow(0 0 12px #e11d48) drop-shadow(0 0 8px #a855f7)'
+                          : sMeta.stage >= 1
+                          ? 'drop-shadow(0 0 10px #a855f7)'
+                          : undefined
                     }}
                   />
 
@@ -398,25 +417,41 @@ export default function RocketHideout({
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
-                <span
-                  style={{
-                    fontSize: '0.68rem',
-                    fontWeight: 800,
-                    padding: '3px 8px',
-                    borderRadius: '999px',
-                    background: EMOTIONAL_BADGES[selectedMon.emotionalState].bg,
-                    color: EMOTIONAL_BADGES[selectedMon.emotionalState].color
-                  }}
-                >
-                  {EMOTIONAL_BADGES[selectedMon.emotionalState].label}
-                </span>
-                <h2 className="font-display" style={{ fontSize: '1.15rem', marginTop: '6px' }}>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  <span
+                    style={{
+                      fontSize: '0.66rem',
+                      fontWeight: 800,
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      background: EMOTIONAL_BADGES[selectedMon.emotionalState].bg,
+                      color: EMOTIONAL_BADGES[selectedMon.emotionalState].color
+                    }}
+                  >
+                    {EMOTIONAL_BADGES[selectedMon.emotionalState].label}
+                  </span>
+                  {getShadowMeta(selectedMon).stage >= 1 && (
+                    <span
+                      style={{
+                        fontSize: '0.66rem',
+                        fontWeight: 800,
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                        background: 'rgba(88, 28, 135, 0.82)',
+                        color: '#e9d5ff'
+                      }}
+                    >
+                      {getShadowMeta(selectedMon).badge} (+{Math.round((getShadowMeta(selectedMon).atkMult - 1) * 100)}% ATK)
+                    </span>
+                  )}
+                </div>
+                <h2 className="font-display" style={{ fontSize: '1.12rem', marginTop: '6px' }}>
                   {selectedMon.nickname || selectedSpecies.name}{' '}
                   <span style={{ fontSize: '0.84rem', color: '#fde047' }}>CP {selectedMon.cp}</span>
                 </h2>
-                <div style={{ fontSize: '0.73rem', color: '#cbd5e1' }}>
+                <div style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>
                   #{String(selectedSpecies.dexNr).padStart(3, '0')} {selectedSpecies.name} • {selectedSpecies.primaryType}
-                  {selectedSpecies.secondaryType ? ` / ${selectedSpecies.secondaryType}` : ''} • Trust Lv.{selectedMon.trustLevel}/10
+                  {selectedSpecies.secondaryType ? `/${selectedSpecies.secondaryType}` : ''} • Trust {selectedMon.trustLevel}/10
                 </div>
               </div>
               <button type="button" className="btn-modal-close" onClick={() => setSelectedId(null)} aria-label="Close Dossier">
@@ -424,42 +459,34 @@ export default function RocketHideout({
               </button>
             </div>
 
-            <div style={{ textAlign: 'center', padding: '6px 0' }}>
-              <img
-                src={selectedMon.isShiny ? selectedSpecies.shinyUrl : selectedSpecies.spriteUrl}
-                onError={(e) => {
-                  e.currentTarget.src = selectedSpecies.fallbackSpriteUrl;
-                }}
-                alt={selectedSpecies.name}
-                className="animate-float"
-                style={{
-                  width: '120px',
-                  height: '120px',
-                  objectFit: 'contain',
-                  filter: selectedMon.isShadowBoosted ? 'drop-shadow(0 0 20px #a855f7)' : 'drop-shadow(0 8px 18px rgba(0,0,0,0.8))'
-                }}
+            <div style={{ display: 'flex', justifyContent: 'center', padding: '4px 0' }}>
+              <AnimatedPokemonSprite
+                species={selectedSpecies}
+                isShiny={selectedMon.isShiny}
+                size={112}
+                shadowStage={getShadowMeta(selectedMon).stage}
+                paused={motionPaused}
               />
             </div>
 
-            {/* ORIGIN DOSSIER — Pulls Heartstrings! */}
+            {/* COMPACT ORIGIN & STATUS CHIP */}
             <div
               className="glass-card"
               style={{
-                padding: '11px',
+                padding: '9px 11px',
                 border: selectedMon.originStory.wasOnlyPokemon
                   ? '1px solid rgba(251, 191, 36, 0.5)'
-                  : '1px solid rgba(255,255,255,0.12)'
+                  : '1px solid rgba(255,255,255,0.12)',
+                fontSize: '0.74rem'
               }}
             >
-              <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#fda4af', letterSpacing: '0.06em' }}>
-                📋 ACQUISITION DOSSIER — {selectedMon.originStory.trainerName.toUpperCase()} ({selectedMon.originStory.trainerClass})
+              <div style={{ fontWeight: 800, color: '#fda4af' }}>
+                From {selectedMon.originStory.trainerName}
+                {selectedMon.originStory.wasOnlyPokemon ? ' • Only Pokémon' : ''}
               </div>
-              <p style={{ fontSize: '0.77rem', color: '#e2e8f0', marginTop: '4px', lineHeight: 1.4 }}>
-                {selectedMon.originStory.note}
-              </p>
               {selectedMon.emotionalState === 'homesick' && (
-                <div style={{ fontSize: '0.71rem', color: '#fde047', marginTop: '6px' }}>
-                  💔 Still misses {selectedMon.originStory.trainerName} (-10% ATK until Reconciled at Trust Lv.4 via warm Rations, or Return at midnight).
+                <div style={{ color: '#fde047', marginTop: '3px', fontSize: '0.7rem' }}>
+                  💔 Homesick (-10% ATK) — Feed Ramen to bond, Infuse Shadow, or Return.
                 </div>
               )}
             </div>
@@ -516,17 +543,49 @@ export default function RocketHideout({
                 );
               })()}
 
-              {!selectedMon.isShadowBoosted && (
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  disabled={(inventory.shadow_shards || 0) < 2}
-                  onClick={() => onShadowOverclock(selectedMon.instanceId)}
-                  style={{ fontSize: '0.73rem', padding: '9px', borderColor: 'rgba(168,85,247,0.55)', color: '#e9d5ff', gridColumn: 'span 2' }}
-                >
-                  <Flame size={14} /> Shadow Overclock (+20% ATK • 2🔮 Shards • -6 Heart)
-                </button>
-              )}
+              {(() => {
+                const sMeta = getShadowMeta(selectedMon);
+                const shardCost = sMeta.nextCostShards;
+                const nextTierLabel =
+                  sMeta.stage === 0 ? 'Shadow I (+18% ATK)' : sMeta.stage === 1 ? 'Shadow II (+28% ATK)' : 'Apex Shadow (+40% ATK)';
+                return (
+                  <>
+                    {shardCost !== null && (
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        disabled={(inventory.shadow_shards || 0) < shardCost}
+                        onClick={() => onShadowOverclock(selectedMon.instanceId)}
+                        style={{
+                          fontSize: '0.72rem',
+                          padding: '9px',
+                          borderColor: 'rgba(168,85,247,0.6)',
+                          color: '#e9d5ff',
+                          gridColumn: sMeta.stage >= 1 ? 'span 1' : 'span 2'
+                        }}
+                      >
+                        <Flame size={14} /> 🌑 {nextTierLabel} ({shardCost}🔮)
+                      </button>
+                    )}
+                    {sMeta.stage >= 1 && selectedSpecies.dexNr !== 1500 && (
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => onCalmShadow(selectedMon.instanceId)}
+                        style={{
+                          fontSize: '0.72rem',
+                          padding: '9px',
+                          borderColor: 'rgba(56, 189, 248, 0.5)',
+                          color: '#bae6fd',
+                          gridColumn: shardCost === null ? 'span 2' : 'span 1'
+                        }}
+                      >
+                        🩵 Calm Shadow (+80 CP • +8🩵)
+                      </button>
+                    )}
+                  </>
+                );
+              })()}
 
               {selectedSpecies.evolutions.map((ev) => {
                 const targetSp = getPokemonByDex(ev.toDexNr);

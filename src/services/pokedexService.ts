@@ -12,6 +12,61 @@ export function getPokemonByDex(dexNr: number): PokemonSpecies {
   return DEX_MAP.get(dexNr) || ROCKET_POKEDEX[0];
 }
 
+const ANIMATED_GEN5_BASE =
+  'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated';
+
+/**
+ * Returns official multi-frame animated battle sprite URLs for Kanto & Johto (#001–#251),
+ * supporting both front-facing enemy sprites and back-facing Rocket Squad sprites!
+ * Falls back cleanly to high-res static artwork for special entries like #1500 Armored Mewtwo.
+ */
+export function getAnimatedPokemonSpriteUrl(
+  species: PokemonSpecies,
+  options: { isShiny?: boolean; isBack?: boolean; pauseMotion?: boolean } = {}
+): string {
+  const { isShiny = false, isBack = false, pauseMotion = false } = options;
+  if (pauseMotion || species.dexNr < 1 || species.dexNr > 251) {
+    return isShiny ? species.shinyUrl : species.spriteUrl;
+  }
+  if (isBack) {
+    return isShiny
+      ? `${ANIMATED_GEN5_BASE}/back/shiny/${species.dexNr}.gif`
+      : `${ANIMATED_GEN5_BASE}/back/${species.dexNr}.gif`;
+  }
+  return isShiny
+    ? `${ANIMATED_GEN5_BASE}/shiny/${species.dexNr}.gif`
+    : `${ANIMATED_GEN5_BASE}/${species.dexNr}.gif`;
+}
+
+const SPRITE_SHEET_MAP: Record<string, string> = {
+  '/sprites/operatives/viper.png': '/sprites/sheets/operative_viper_4f.png',
+  '/sprites/operatives/bruiser.png': '/sprites/sheets/operative_bruiser_4f.png',
+  '/sprites/operatives/domino.png': '/sprites/sheets/operative_domino_4f.png',
+  '/sprites/operatives/rook.png': '/sprites/sheets/operative_rook_4f.png',
+  '/sprites/operatives/rocket_grunt_meowth.png': '/sprites/sheets/operative_rocket_grunt_meowth_4f.png',
+  '/sprites/disguises/trenchcoat_mustache.png': '/sprites/sheets/disguise_trenchcoat_mustache_4f.png',
+  '/sprites/disguises/hollow_bush.png': '/sprites/sheets/disguise_hollow_bush_4f.png',
+  '/sprites/disguises/nurse_joy_scrubs.png': '/sprites/sheets/disguise_nurse_joy_scrubs_4f.png',
+  '/sprites/disguises/ramen_vendor.png': '/sprites/sheets/disguise_ramen_vendor_4f.png',
+  '/sprites/disguises/officer_jenny_hat.png': '/sprites/sheets/disguise_officer_jenny_hat_4f.png',
+  '/sprites/disguises/silph_vip_suit.png': '/sprites/sheets/disguise_silph_vip_suit_4f.png',
+  '/sprites/disguises/crimson_eclipse_coat.png': '/sprites/sheets/disguise_crimson_eclipse_coat_4f.png',
+  '/sprites/trainers/real_officer_jenny.png': '/sprites/sheets/trainer_real_officer_jenny_4f.png',
+  '/sprites/trainers/real_nurse_joy.png': '/sprites/sheets/trainer_real_nurse_joy_4f.png',
+  '/sprites/trainers/boy_trainer.png': '/sprites/sheets/trainer_boy_trainer_4f.png',
+  '/sprites/trainers/girl_trainer.png': '/sprites/sheets/trainer_girl_trainer_4f.png'
+};
+
+export function getSpriteSheetForAsset(spritePath: string): string | null {
+  return SPRITE_SHEET_MAP[spritePath] || null;
+}
+
+export function getSnagSequenceSheet(ballItemId: string): string {
+  if (ballItemId === 'snag_ball_phantom') return '/sprites/sheets/snag_sequence_phantom_6f.png';
+  if (ballItemId === 'snag_ball_ultra') return '/sprites/sheets/snag_sequence_ultra_6f.png';
+  return '/sprites/sheets/snag_sequence_mk1_6f.png';
+}
+
 // Type effectiveness matrix (Pokemon GO style multipliers: 1.6x super effective, 0.625x resisted)
 const TYPE_CHART: Record<string, { superEffective: string[]; resistedBy: string[] }> = {
   Normal: { superEffective: [], resistedBy: ['Rock', 'Steel', 'Ghost'] },

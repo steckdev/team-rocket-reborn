@@ -15,6 +15,7 @@ import {
 } from './services/locationService';
 import { getPokemonByDex } from './services/pokedexService';
 import { getPowerUpCost } from './services/pokemonGrindEngine';
+import { getShadowMeta, rollSnagShadowStage, ShadowStage } from './services/shadowSurgeEngine';
 import { DISGUISES, OPERATIVES } from './data/operativesData';
 import { GADGET_RECIPES, ROCKET_ITEMS } from './data/itemsData';
 import { getRankFromFavor } from './data/sagaData';
@@ -100,6 +101,10 @@ export default function App() {
   useEffect(() => {
     document.body.classList.toggle('battery-saver', Boolean(gameState.settings.batterySaver));
   }, [gameState.settings.batterySaver]);
+
+  useEffect(() => {
+    document.body.classList.toggle('motion-paused', Boolean(gameState.settings.motionPaused));
+  }, [gameState.settings.motionPaused]);
 
   const rankInfo = getRankFromFavor(gameState.giovanniFavor);
   const operative = OPERATIVES.find((o) => o.id === gameState.operativeId) || OPERATIVES[0];
@@ -261,6 +266,9 @@ export default function App() {
     usedDisguiseSurprise: boolean;
     recitedMotto: boolean;
     bonusStrayJoined?: boolean;
+    usedShadowSurge?: boolean;
+    infuseShadowOnSnag?: boolean;
+    mercyGift?: string | null;
   }) => {
     const enc = activeEncounter;
     setActiveEncounter(null);
@@ -300,21 +308,28 @@ export default function App() {
 
       if (res.outcome === 'snag' && res.snaggedPokemon) {
         const target = res.snaggedPokemon;
+        const initialShadowStage: ShadowStage = res.infuseShadowOnSnag
+          ? 1
+          : rollSnagShadowStage(prev.worldDarknessIndex, Boolean(res.usedShadowSurge));
+
         const emotionalState: EmotionalState =
           enc.archetype.moralWeight === 'arrogant_jerk'
             ? 'liberated'
             : enc.archetype.isOnlyPokemon
             ? 'homesick'
+            : initialShadowStage >= 1
+            ? 'shadow_overclocked'
             : 'reconciled';
 
         const newMon: CapturedPokemon = {
           instanceId: `snag_${target.dexNr}_${Date.now()}`,
           dexNr: target.dexNr,
           nickname: target.nickname,
-          cp: target.cp,
+          cp: target.cp + (res.infuseShadowOnSnag ? 45 : 0),
           isShiny: target.isShiny,
           emotionalState,
-          isShadowBoosted: false,
+          isShadowBoosted: initialShadowStage >= 1,
+          shadowStage: initialShadowStage,
           trustLevel: emotionalState === 'liberated' ? 4 : emotionalState === 'homesick' ? 1 : 2,
           trustXP: 0,
           capturedAt: Date.now(),
@@ -324,10 +339,8 @@ export default function App() {
             wasOnlyPokemon: enc.archetype.isOnlyPokemon,
             moralWeight: enc.archetype.moralWeight,
             note: enc.archetype.isOnlyPokemon
-              ? `Snagged from ${enc.archetype.name} — WAS THEIR ONLY POKÉMON. ${enc.archetype.heartstringDetail}`
-              : enc.archetype.moralWeight === 'arrogant_jerk'
-              ? `Liberated from arrogant ${enc.archetype.name}! Eager to fight alongside Team Rocket.`
-              : `Snagged in street battle from ${enc.archetype.name}.`
+              ? `Taken from ${enc.archetype.name} (Only Pokémon).`
+              : `Snagged from ${enc.archetype.name}.`
           },
           quickMoveId: target.species.quickMoves[0]?.id || 'TACKLE_FAST',
           chargedMoveId: target.species.chargedMoves[0]?.id || 'STRUGGLE',
@@ -442,6 +455,7 @@ export default function App() {
         wantedHeat: Math.min(100, Math.max(0, (prev.wantedHeat || 0) + heatShift)),
         inventory: {
           ...prev.inventory,
+          ...(res.mercyGift ? { [res.mercyGift]: (prev.inventory[res.mercyGift] || 0) + 1 } : {}),
           rocket_credits: (prev.inventory.rocket_credits || 0) + res.creditsEarned,
           shadow_shards:
             res.outcome !== 'lost' && res.outcome !== 'walked_away'
@@ -629,6 +643,10 @@ export default function App() {
           onToggleSound={() =>
             setGameState((p) => ({ ...p, settings: { ...p.settings, soundEnabled: !p.settings.soundEnabled } }))
           }
+          motionPaused={Boolean(gameState.settings.motionPaused)}
+          onToggleMotion={() =>
+            setGameState((p) => ({ ...p, settings: { ...p.settings, motionPaused: !p.settings.motionPaused } }))
+          }
           activeLureTimeLeft={
             gameState.activeLureUntil ? Math.max(0, Math.floor((gameState.activeLureUntil - Date.now()) / 1000)) : 0
           }
@@ -658,6 +676,7 @@ export default function App() {
           inventory={gameState.inventory}
           candiesByDex={gameState.candiesByDex}
           workbenches={gameState.workbenches}
+          motionPaused={Boolean(gameState.settings.motionPaused)}
           onToggleSquadMember={(instanceId) => {
             setGameState((prev) => {
               const exists = prev.squadInstanceIds.includes(instanceId);
@@ -756,20 +775,62 @@ export default function App() {
           }}
           onShadowOverclock={(instanceId) => {
             setGameState((prev) => {
-              if ((prev.inventory.shadow_shards || 0) < 2) return prev;
+              const target = prev.hideoutRoster.find((m) => m.instanceId === instanceId);
+              if (!target) return prev;
+              const sMeta = getShadowMeta(target);
+              if (sMeta.nextCostShards === null) return prev;
+              if ((prev.inventory.shadow_shards || 0) < sMeta.nextCostShards) return prev;
+              const nextStage = Math.min(3, sMeta.stage + 1) as ShadowStage;
+              const sp = getPokemonByDex(target.dexNr);
+
               return {
                 ...prev,
-                inventory: { ...prev.inventory, shadow_shards: prev.inventory.shadow_shards - 2 },
-                humanityScore: Math.max(0, prev.humanityScore - 6),
+                inventory: { ...prev.inventory, shadow_shards: prev.inventory.shadow_shards - sMeta.nextCostShards },
+                humanityScore: Math.max(0, prev.humanityScore - sMeta.humanityCost),
                 worldDarknessIndex: Math.min(100, prev.worldDarknessIndex + 4),
+                stats: {
+                  ...prev.stats,
+                  shadowInfusions: (prev.stats.shadowInfusions || 0) + 1
+                },
                 hideoutRoster: prev.hideoutRoster.map((m) =>
                   m.instanceId === instanceId
-                    ? { ...m, isShadowBoosted: true, emotionalState: 'shadow_overclocked', cp: m.cp + 55 }
+                    ? {
+                        ...m,
+                        isShadowBoosted: true,
+                        shadowStage: nextStage,
+                        emotionalState: 'shadow_overclocked',
+                        cp: Math.min(sp.maxCp + 260, m.cp + sMeta.nextCpBoost)
+                      }
                     : m
                 )
               };
             });
-            showToast('Shadow Overclocked!', 'Crimson Resonance unlocked (+20% Battle Attack)!', 'shadow');
+            showToast('🌑 Shadow Surge Upgraded!', 'Dark resonance deepened!', 'shadow');
+          }}
+          onCalmShadow={(instanceId) => {
+            setGameState((prev) => {
+              const target = prev.hideoutRoster.find((m) => m.instanceId === instanceId);
+              if (!target) return prev;
+              const sp = getPokemonByDex(target.dexNr);
+              return {
+                ...prev,
+                humanityScore: Math.min(100, prev.humanityScore + 8),
+                worldDarknessIndex: Math.max(5, prev.worldDarknessIndex - 3),
+                hideoutRoster: prev.hideoutRoster.map((m) =>
+                  m.instanceId === instanceId
+                    ? {
+                        ...m,
+                        isShadowBoosted: false,
+                        shadowStage: 0,
+                        emotionalState: 'reconciled',
+                        trustLevel: Math.min(10, m.trustLevel + 2),
+                        cp: Math.min(sp.maxCp, m.cp + (prev.humanityScore >= 70 ? 120 : 80))
+                      }
+                    : m
+                )
+              };
+            });
+            showToast('🩵 Shadow Calmed!', '+80 CP & Loyal bond restored (+8 Heart).', 'heart');
           }}
           onMidnightReturnToOwner={(instanceId) => {
             setGameState((prev) => {
@@ -917,6 +978,7 @@ export default function App() {
         <OperativeSelect
           currentOperativeId={gameState.operativeId}
           isFirstTime={!gameState.hasChosenOperative}
+          motionPaused={Boolean(gameState.settings.motionPaused)}
           onConfirmOperative={handleConfirmOperative}
           onClose={() => setShowOperativeSelect(false)}
         />
@@ -998,6 +1060,8 @@ export default function App() {
           inventory={gameState.inventory}
           mottoLine1={gameState.customMottoLine1}
           mottoLine2={gameState.customMottoLine2}
+          humanityScore={gameState.humanityScore}
+          motionPaused={Boolean(gameState.settings.motionPaused)}
           onConsumeItem={handleConsumeItem}
           onCompleteEncounter={handleCompleteEncounter}
           onClose={() => setActiveEncounter(null)}
@@ -1007,7 +1071,7 @@ export default function App() {
       {activeWaypointState &&
         (activeWaypointState.wp.type === 'pokecenter_raid' ? (
           <PokecenterMischiefModal
-            waypoint={activeWaypointState.wp}
+            waypoint={waypoints.find((w) => w.id === activeWaypointState.wp.id) || activeWaypointState.wp}
             inRange={activeWaypointState.inRange}
             distMeters={activeWaypointState.distMeters}
             operative={operative}
@@ -1120,7 +1184,7 @@ export default function App() {
           />
         ) : (
           <WaypointAndRaidModal
-            waypoint={activeWaypointState.wp}
+            waypoint={waypoints.find((w) => w.id === activeWaypointState.wp.id) || activeWaypointState.wp}
             inRange={activeWaypointState.inRange}
             distMeters={activeWaypointState.distMeters}
             squad={effectiveSquad}

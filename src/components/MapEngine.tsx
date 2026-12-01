@@ -1,12 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
-import { Car, Volume2, VolumeX, Crown, Compass, Radio } from 'lucide-react';
+import { Car, Volume2, VolumeX, Crown, Compass, Radio, Pause, Play } from 'lucide-react';
 import { getDistanceMeters } from '../services/locationService';
 import { OPERATIVES, DISGUISES } from '../data/operativesData';
 import { getRankFromFavor, getNextRank, SAGA_CHAPTERS } from '../data/sagaData';
-import { getPokemonByDex } from '../services/pokedexService';
+import { getPokemonByDex, getSpriteSheetForAsset } from '../services/pokedexService';
 import { CapturedPokemon, TrainerEncounterSpawn, Waypoint } from '../types';
 import { sounds } from '../services/soundService';
+import { getHeartRole } from '../services/heartEngine';
 
 interface MapEngineProps {
   playerPos: { lat: number; lng: number };
@@ -30,6 +31,8 @@ interface MapEngineProps {
   mapStyle: 'eclipse' | 'radar_noir' | 'daylight_cover';
   soundEnabled: boolean;
   onToggleSound: () => void;
+  motionPaused: boolean;
+  onToggleMotion: () => void;
   activeLureTimeLeft: number;
   onOpenDisguiseWardrobe: () => void;
   onOpenSagaHQ: () => void;
@@ -63,6 +66,8 @@ export default function MapEngine({
   mapStyle,
   soundEnabled,
   onToggleSound,
+  motionPaused,
+  onToggleMotion,
   activeLureTimeLeft,
   onOpenDisguiseWardrobe,
   onOpenSagaHQ,
@@ -155,6 +160,12 @@ export default function MapEngine({
     const latlng: [number, number] = [playerPos.lat, playerPos.lng];
     map.panTo(latlng, { animate: true, duration: 0.35 });
 
+    const disguiseSheet = getSpriteSheetForAsset(disguise.sprite);
+    const disguiseHtml =
+      disguiseSheet && !motionPaused
+        ? `<div class="sprite-strip-box sprite-strip-play-4f" style="width: 50px; height: 50px; background-image: url('${disguiseSheet}'); background-size: 400% 100%; background-repeat: no-repeat;" role="img" aria-label="${disguise.name}"></div>`
+        : `<img src="${disguise.sprite}" style="width: 50px; height: 50px; object-fit: contain;" alt="${disguise.name}" />`;
+
     const playerIcon = L.divIcon({
       className: 'rocket-player-marker',
       html: `
@@ -170,7 +181,12 @@ export default function MapEngine({
           align-items: center;
           justify-content: center;
         ">
-          <img src="${disguise.sprite}" style="width: 50px; height: 50px; object-fit: contain;" alt="${disguise.name}" />
+          ${
+            !motionPaused
+              ? `<span class="map-radar-sonar" style="position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(251, 113, 133, 0.72); pointer-events: none;"></span>`
+              : ''
+          }
+          ${disguiseHtml}
           <div style="
             position: absolute;
             bottom: -5px;
@@ -213,7 +229,7 @@ export default function MapEngine({
       pulseCircleRef.current.setLatLng(latlng);
       pulseCircleRef.current.setRadius(interactionRadius);
     }
-  }, [playerPos, operative, disguise, interactionRadius]);
+  }, [playerPos, operative, disguise, interactionRadius, motionPaused]);
 
   // Render Traveling Trainer Spawns & Waypoints
   useEffect(() => {
@@ -259,18 +275,21 @@ export default function MapEngine({
         .addTo(group);
     });
 
-    // Traveling Trainers — High Visibility + NEW Dex Target Badges!
-    spawns.forEach((sp) => {
+    // Traveling Trainers — High Visibility + NEW Dex Target Badges + Staggered Bob!
+    spawns.forEach((sp, sIdx) => {
       const dist = getDistanceMeters(playerPos.lat, playerPos.lng, sp.lat, sp.lng);
       const inRange = dist <= interactionRadius;
       const ace = sp.party[sp.party.length - 1];
       const disguiseMatches = disguise.effectiveClasses.includes(sp.archetype.category);
       const isNewDexTarget = !snaggedDex[ace.dexNr];
+      const bobClass = !motionPaused ? 'map-pin-bob' : '';
+      const bobDelay = `${(sIdx * 0.34).toFixed(2)}s`;
 
       const trIcon = L.divIcon({
         className: 'rocket-trainer-marker',
         html: `
-          <div style="
+          <div class="${bobClass}" style="
+            --bob-delay: ${bobDelay};
             position: relative;
             width: 68px;
             height: 68px;
@@ -362,7 +381,7 @@ export default function MapEngine({
         .on('click', () => onSelectSpawn(sp, inRange, Math.round(dist)))
         .addTo(group);
     });
-  }, [spawns, waypoints, playerPos, disguise, snaggedDex, interactionRadius, onSelectSpawn, onSelectWaypoint]);
+  }, [spawns, waypoints, playerPos, disguise, snaggedDex, interactionRadius, motionPaused, onSelectSpawn, onSelectWaypoint]);
 
   const nudgeStep = (dLat: number, dLng: number) => {
     sounds.playUiTap();
@@ -494,7 +513,9 @@ export default function MapEngine({
               }}
             />
           </div>
-          <span style={{ fontSize: '0.64rem', color: '#7dd3fc', fontWeight: 700 }}>🩵 Heart {humanityScore}</span>
+          <span style={{ fontSize: '0.64rem', color: getHeartRole(humanityScore).color, fontWeight: 700, whiteSpace: 'nowrap' }}>
+            {getHeartRole(humanityScore).badge} {getHeartRole(humanityScore).label} · {humanityScore}
+          </span>
         </div>
       </div>
 
@@ -646,9 +667,19 @@ export default function MapEngine({
         <div style={{ display: 'flex', gap: '6px' }}>
           <button
             type="button"
+            onClick={onToggleMotion}
+            className="btn-secondary"
+            aria-label={motionPaused ? 'Play animations' : 'Pause animations'}
+            title={motionPaused ? 'Play animations' : 'Pause animations'}
+            style={{ width: '38px', height: '38px', padding: 0 }}
+          >
+            {motionPaused ? <Play size={15} /> : <Pause size={15} />}
+          </button>
+          <button
+            type="button"
             onClick={onToggleSound}
             className="btn-secondary"
-            aria-label="Toggle Sound"
+            aria-label={soundEnabled ? 'Mute audio' : 'Unmute audio'}
             style={{ width: '38px', height: '38px', padding: 0 }}
           >
             {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}

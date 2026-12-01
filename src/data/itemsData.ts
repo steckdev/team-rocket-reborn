@@ -32,19 +32,19 @@ export const ROCKET_ITEMS: Record<string, RocketItem> = {
     icon: '🔴',
     sprite: '/sprites/items/snag_ball.png',
     category: 'snag_ball',
-    description: 'Standard Team Rocket override sphere capable of severing a defeated Trainer\'s PokéBall ID.',
-    gameplayEffect: 'Base 1.0x Snag Override Multiplier.',
+    description: 'Standard Team Rocket Snag sphere capable of severing a defeated Trainer\'s PokéBall ID.',
+    gameplayEffect: 'Base 1.0x Snag Rate Multiplier.',
     snagBonus: 0.0,
     priceCredits: 65
   },
   snag_ball_ultra: {
     id: 'snag_ball_ultra',
-    name: 'Mk-II Crimson Override Ball',
+    name: 'Mk-II Crimson Snag-Ball',
     icon: '⚫',
     sprite: '/sprites/items/snag_ball_ultra.png',
     category: 'snag_ball',
     description: 'Dual-coil gunmetal & amber Snag sphere engineered by Domino 009 for stubborn evolved Pokémon.',
-    gameplayEffect: '+25% Snag Override Catch Rate.',
+    gameplayEffect: '+25% Snag Rate.',
     snagBonus: 0.25,
     priceCredits: 165
   },
@@ -55,7 +55,7 @@ export const ROCKET_ITEMS: Record<string, RocketItem> = {
     sprite: '/sprites/items/snag_ball_phantom.png',
     category: 'snag_ball',
     description: 'Crowned obsidian executive sphere infused with Shadow Shards. Almost never fails to rewrite ownership.',
-    gameplayEffect: '+55% Snag Override Catch Rate (Near-guaranteed capture!).',
+    gameplayEffect: '+55% Snag Rate (Near-guaranteed capture!).',
     snagBonus: 0.55,
     priceCredits: 420
   },
@@ -132,7 +132,7 @@ export const ROCKET_ITEMS: Record<string, RocketItem> = {
     name: 'Decrypted Silph Chip',
     icon: '💾',
     category: 'material',
-    description: 'PokéBall ID override transponder chip.',
+    description: 'PokéBall ID transponder chip.',
     gameplayEffect: 'Crafting component for Ultra & Phantom Snag-Balls.'
   }
 };
@@ -142,11 +142,11 @@ export const GADGET_RECIPES: GadgetRecipe[] = [
     id: 'craft_ultra_snag',
     resultItemId: 'snag_ball_ultra',
     resultQty: 2,
-    name: '2x Mk-II Crimson Override Balls',
+    name: '2x Mk-II Crimson Snag-Balls',
     icon: '⚫',
     category: 'snag_tech',
-    description: 'Wire a decrypted Silph chip into standard Snag shells for +25% override lock strength.',
-    effectSummary: 'Produces 2 Mk-II Override Balls (+25% Snag Rate)',
+    description: 'Wire a decrypted Silph chip into standard Snag shells for +25% Snag lock strength.',
+    effectSummary: 'Produces 2 Mk-II Snag-Balls (+25% Snag Rate)',
     craftTimeSeconds: 20,
     ingredients: [
       { itemId: 'scrap_coil', quantity: 2 },
@@ -160,7 +160,7 @@ export const GADGET_RECIPES: GadgetRecipe[] = [
     name: '1x Phantom Eclipse Master-Snag',
     icon: '🟣',
     category: 'snag_tech',
-    description: 'Fuse Resonant Shadow Shards into a master-grade override core for near-unbreakable snags.',
+    description: 'Fuse Resonant Shadow Shards into a master-grade Snag core for near-unbreakable snags.',
     effectSummary: 'Produces 1 Phantom Master-Snag (+55% Snag Rate)',
     craftTimeSeconds: 45,
     ingredients: [

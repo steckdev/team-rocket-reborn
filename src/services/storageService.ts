@@ -49,7 +49,7 @@ export const INITIAL_QUESTS: MissionQuest[] = [
   },
   {
     id: 'q_first_snag',
-    title: 'Project Snag-Override',
+    title: 'Project Snag-Run',
     desc: 'Capture 2 Pokémon from defeated Trainers using Snag-Balls',
     target: 2,
     current: 0,
@@ -159,6 +159,7 @@ export function createInitialGameState(): GameState {
       useVirtualGPS: false,
       mapStyle: 'eclipse',
       batterySaver: false,
+      motionPaused: false,
       hapticsEnabled: true
     }
   };

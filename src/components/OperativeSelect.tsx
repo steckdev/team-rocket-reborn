@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronRight, Sparkles } from 'lucide-react';
 import ModalDialog from './ModalDialog';
+import { AnimatedPokemonSprite, SpriteSheetAnimator } from './AnimatedSprites';
 import { OPERATIVES } from '../data/operativesData';
 import { getPokemonByDex } from '../services/pokedexService';
 import { sounds } from '../services/soundService';
@@ -8,6 +9,7 @@ import { sounds } from '../services/soundService';
 interface OperativeSelectProps {
   currentOperativeId: string;
   isFirstTime: boolean;
+  motionPaused?: boolean;
   onConfirmOperative: (operativeId: string) => void;
   onClose?: () => void;
 }
@@ -15,6 +17,7 @@ interface OperativeSelectProps {
 export default function OperativeSelect({
   currentOperativeId,
   isFirstTime,
+  motionPaused = false,
   onConfirmOperative,
   onClose
 }: OperativeSelectProps) {
@@ -74,7 +77,7 @@ export default function OperativeSelect({
           </h1>
           <p style={{ fontSize: '0.79rem', color: '#cbd5e1', lineHeight: 1.45, marginTop: '6px' }}>
             For years, Team Rocket grunts were punchlines who blasted off in seconds. Tonight, armed with{' '}
-            <strong style={{ color: '#fda4af' }}>Resonant Snag-Balls</strong> and outrageous disguises, you don&apos;t catch wild Pokémon—you take them from Trainers on the road. Will you become{' '}
+            <strong style={{ color: '#fda4af' }}>Resonant Snag-Balls</strong> and outrageous disguises, you don&apos;t catch wild Pokémon you take them from Trainers on the road. Will you become{' '}
             <strong style={{ color: '#fde047' }}>Giovanni&apos;s Right Hand</strong> without losing your humanity?
           </p>
         </div>
@@ -103,7 +106,12 @@ export default function OperativeSelect({
                   color: '#f8fafc'
                 }}
               >
-                <img src={op.sprite} alt={op.name} style={{ width: '48px', height: '48px', objectFit: 'contain' }} />
+                <SpriteSheetAnimator
+                  spritePath={op.sprite}
+                  alt={op.name}
+                  size={48}
+                  paused={!active || motionPaused}
+                />
                 <span
                   className="font-display"
                   style={{
@@ -128,7 +136,12 @@ export default function OperativeSelect({
         {/* Selected Operative Dossier */}
         <div className="glass-card" style={{ padding: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
-            <img src={selected.sprite} alt={selected.name} style={{ width: '72px', height: '72px', objectFit: 'contain' }} />
+            <SpriteSheetAnimator
+              spritePath={selected.sprite}
+              alt={selected.name}
+              size={76}
+              paused={motionPaused}
+            />
             <div>
               <div style={{ fontSize: '0.68rem', color: '#fb7185', fontWeight: 800 }}>{selected.codename}</div>
               <h2 className="font-display" style={{ fontSize: '1rem', color: '#f8fafc' }}>
@@ -154,13 +167,10 @@ export default function OperativeSelect({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <img
-                src={starterSpecies.spriteUrl}
-                onError={(e) => {
-                  e.currentTarget.src = starterSpecies.fallbackSpriteUrl;
-                }}
-                alt={starterSpecies.name}
-                style={{ width: '44px', height: '44px', objectFit: 'contain' }}
+              <AnimatedPokemonSprite
+                species={starterSpecies}
+                size={46}
+                paused={motionPaused}
               />
               <div>
                 <div style={{ fontSize: '0.66rem', color: '#fde047', fontWeight: 800 }}>ISSUED ROCKET PARTNER</div>

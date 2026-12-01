@@ -157,6 +157,7 @@ export interface CapturedPokemon {
   isShiny: boolean;
   emotionalState: EmotionalState;
   isShadowBoosted: boolean;
+  shadowStage?: 0 | 1 | 2 | 3;
   trustLevel: number; // 1 to 10 (Replaces Bond Level)
   trustXP: number;
   capturedAt: number;
@@ -350,6 +351,7 @@ export interface GameSettings {
   useVirtualGPS: boolean;
   mapStyle: 'eclipse' | 'radar_noir' | 'daylight_cover';
   batterySaver?: boolean;
+  motionPaused?: boolean;
   hapticsEnabled?: boolean;
 }
 
@@ -377,6 +379,8 @@ export interface GameStats {
   gymsRaided: number;
   pokecentersRaided?: number;
   duplicatesDispatched?: number;
+  shadowSurgeTriggeredCount?: number;
+  shadowInfusions?: number;
   gadgetsCrafted: number;
   pokemonReturnedToOwners: number;
   kmWalked: number;
