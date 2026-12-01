@@ -1,0 +1,18 @@
+{
+  "name": "Team Rocket: Reborn",
+  "short_name": "Rocket Reborn",
+  "description": "Don disguises, ambush traveling Trainers, face emotional Snag-or-Spare dilemmas, and rise to Giovanni's Right Hand.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09070d",
+  "theme_color": "#e11d48",
+  "icons": [
+    {
+      "src": "/sprites/items/snag_ball.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

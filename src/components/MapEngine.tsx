@@ -1,0 +1,678 @@
+import React, { useEffect, useRef } from 'react';
+import L from 'leaflet';
+import { Car, Volume2, VolumeX, Crown, Compass, Radio } from 'lucide-react';
+import { getDistanceMeters } from '../services/locationService';
+import { OPERATIVES, DISGUISES } from '../data/operativesData';
+import { getRankFromFavor, getNextRank, SAGA_CHAPTERS } from '../data/sagaData';
+import { getPokemonByDex } from '../services/pokedexService';
+import { CapturedPokemon, TrainerEncounterSpawn, Waypoint } from '../types';
+import { sounds } from '../services/soundService';
+
+interface MapEngineProps {
+  playerPos: { lat: number; lng: number };
+  onMovePlayer: (lat: number, lng: number) => void;
+  spawns: TrainerEncounterSpawn[];
+  waypoints: Waypoint[];
+  operativeId: string;
+  equippedDisguiseId: string;
+  partnerPokemon: CapturedPokemon | null;
+  buddyProgressKm: number;
+  giovanniFavor: number;
+  humanityScore: number;
+  worldDarknessIndex: number;
+  snagEnergy: number;
+  credits: number;
+  completedSagaChapters: string[];
+  driveMode: boolean;
+  onToggleDriveMode: () => void;
+  mapStyle: 'eclipse' | 'radar_noir' | 'daylight_cover';
+  soundEnabled: boolean;
+  onToggleSound: () => void;
+  activeLureTimeLeft: number;
+  onOpenDisguiseWardrobe: () => void;
+  onOpenSagaHQ: () => void;
+  onOpenHideout: () => void;
+  onSelectSpawn: (spawn: TrainerEncounterSpawn, inRange: boolean, distMeters: number) => void;
+  onSelectWaypoint: (wp: Waypoint, inRange: boolean, distMeters: number) => void;
+}
+
+const DEFAULT_GOOGLE_MAPS_KEY = 'AIzaSyCkIp8w2vY1aAnxAXpd8x5siTbXcnva_rk';
+
+export default function MapEngine({
+  playerPos,
+  onMovePlayer,
+  spawns,
+  waypoints,
+  operativeId,
+  equippedDisguiseId,
+  partnerPokemon,
+  buddyProgressKm,
+  giovanniFavor,
+  humanityScore,
+  worldDarknessIndex,
+  snagEnergy,
+  credits,
+  completedSagaChapters,
+  driveMode,
+  onToggleDriveMode,
+  mapStyle,
+  soundEnabled,
+  onToggleSound,
+  activeLureTimeLeft,
+  onOpenDisguiseWardrobe,
+  onOpenSagaHQ,
+  onOpenHideout,
+  onSelectSpawn,
+  onSelectWaypoint
+}: MapEngineProps) {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const playerMarkerRef = useRef<L.Marker | null>(null);
+  const pulseCircleRef = useRef<L.Circle | null>(null);
+  const markersGroupRef = useRef<L.LayerGroup | null>(null);
+
+  const operative = OPERATIVES.find((o) => o.id === operativeId) || OPERATIVES[0];
+  const disguise = DISGUISES.find((d) => d.id === equippedDisguiseId) || DISGUISES[0];
+  const rankInfo = getRankFromFavor(giovanniFavor);
+  const nextRank = getNextRank(giovanniFavor);
+  const partnerSpecies = partnerPokemon ? getPokemonByDex(partnerPokemon.dexNr) : null;
+
+  const availableSagaCount = SAGA_CHAPTERS.filter(
+    (ch) => rankInfo.rank >= ch.requiredRank && !completedSagaChapters.includes(ch.id)
+  ).length;
+
+  const interactionRadius = driveMode ? 140 : 90;
+
+  // Initialize Leaflet Map
+  useEffect(() => {
+    if (!mapContainerRef.current || mapInstanceRef.current) return;
+
+    const map = L.map(mapContainerRef.current, {
+      center: [playerPos.lat, playerPos.lng],
+      zoom: 17,
+      minZoom: 15,
+      maxZoom: 18,
+      zoomControl: false,
+      attributionControl: false
+    });
+
+    const googleMapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || DEFAULT_GOOGLE_MAPS_KEY;
+    const styleClass =
+      mapStyle === 'daylight_cover'
+        ? 'rocket-map-daylight'
+        : mapStyle === 'radar_noir'
+        ? 'rocket-map-noir'
+        : 'rocket-map-eclipse';
+
+    const tileLayer = L.tileLayer(
+      `https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&apistyle=s.t:3%7Cs.e:l%7Cp.v:off%7Cs.t:21%7Cs.e:l%7Cp.v:off&key=${googleMapsKey}`,
+      {
+        minZoom: 15,
+        maxZoom: 18,
+        subdomains: ['0', '1', '2', '3'],
+        className: styleClass
+      }
+    ).addTo(map);
+
+    // Tap map to walk smoothly when exploring from home
+    map.on('click', (e: L.LeafletMouseEvent) => {
+      const dist = getDistanceMeters(playerPos.lat, playerPos.lng, e.latlng.lat, e.latlng.lng);
+      if (dist < 350) {
+        onMovePlayer(e.latlng.lat, e.latlng.lng);
+      }
+    });
+
+    tileLayerRef.current = tileLayer;
+    markersGroupRef.current = L.layerGroup().addTo(map);
+    mapInstanceRef.current = map;
+  }, []);
+
+  // Update Map Filter Style
+  useEffect(() => {
+    if (!tileLayerRef.current) return;
+    const styleClass =
+      mapStyle === 'daylight_cover'
+        ? 'rocket-map-daylight'
+        : mapStyle === 'radar_noir'
+        ? 'rocket-map-noir'
+        : 'rocket-map-eclipse';
+    const container = tileLayerRef.current.getContainer();
+    if (container) container.className = `leaflet-layer ${styleClass}`;
+  }, [mapStyle]);
+
+  // Update Player Avatar, Disguise Badge & Snag Radar Circle
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    const latlng: [number, number] = [playerPos.lat, playerPos.lng];
+    map.panTo(latlng, { animate: true, duration: 0.35 });
+
+    const playerIcon = L.divIcon({
+      className: 'rocket-player-marker',
+      html: `
+        <div style="
+          position: relative;
+          width: 56px;
+          height: 56px;
+          border-radius: 50%;
+          border: 3px solid #e11d48;
+          box-shadow: 0 0 22px rgba(225, 29, 72, 0.8), inset 0 0 10px rgba(0,0,0,0.7);
+          background: #0f0b1a;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        ">
+          <img src="${operative.sprite}" style="width: 46px; height: 46px; object-fit: contain;" alt="${operative.codename}" />
+          <div style="
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #1e1b4b;
+            border: 1.5px solid #fb7185;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+          ">${disguise.icon}</div>
+        </div>
+      `,
+      iconSize: [56, 56],
+      iconAnchor: [28, 28]
+    });
+
+    if (!playerMarkerRef.current) {
+      playerMarkerRef.current = L.marker(latlng, { icon: playerIcon, zIndexOffset: 900 }).addTo(map);
+    } else {
+      playerMarkerRef.current.setLatLng(latlng);
+      playerMarkerRef.current.setIcon(playerIcon);
+    }
+
+    if (!pulseCircleRef.current) {
+      pulseCircleRef.current = L.circle(latlng, {
+        radius: interactionRadius,
+        color: '#e11d48',
+        weight: 1.5,
+        dashArray: '6 6',
+        fillColor: '#e11d48',
+        fillOpacity: 0.08
+      }).addTo(map);
+    } else {
+      pulseCircleRef.current.setLatLng(latlng);
+      pulseCircleRef.current.setRadius(interactionRadius);
+    }
+  }, [playerPos, operative, disguise, interactionRadius]);
+
+  // Render Traveling Trainer Spawns & Waypoints
+  useEffect(() => {
+    const group = markersGroupRef.current;
+    if (!group) return;
+    group.clearLayers();
+
+    // Waypoints
+    waypoints.forEach((wp) => {
+      const dist = getDistanceMeters(playerPos.lat, playerPos.lng, wp.lat, wp.lng);
+      const inRange = dist <= interactionRadius;
+      const onCooldown = wp.cooldownUntil > Date.now();
+
+      const wpIcon = L.divIcon({
+        className: 'rocket-wp-marker',
+        html: `
+          <div style="
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(12, 10, 24, 0.92);
+            border: 2px solid ${onCooldown ? '#475569' : wp.color};
+            box-shadow: 0 0 ${inRange ? '16px' : '6px'} ${onCooldown ? 'transparent' : wp.color};
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            opacity: ${onCooldown ? 0.55 : 1};
+          ">
+            ${wp.icon}
+          </div>
+        `,
+        iconSize: [42, 42],
+        iconAnchor: [21, 21]
+      });
+
+      L.marker([wp.lat, wp.lng], { icon: wpIcon })
+        .on('click', () => onSelectWaypoint(wp, inRange, Math.round(dist)))
+        .addTo(group);
+    });
+
+    // Traveling Trainers
+    spawns.forEach((sp) => {
+      const dist = getDistanceMeters(playerPos.lat, playerPos.lng, sp.lat, sp.lng);
+      const inRange = dist <= interactionRadius;
+      const ace = sp.party[sp.party.length - 1];
+      const disguiseMatches = disguise.effectiveClasses.includes(sp.archetype.category);
+
+      const trIcon = L.divIcon({
+        className: 'rocket-trainer-marker',
+        html: `
+          <div style="
+            position: relative;
+            width: 62px;
+            height: 62px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+          ">
+            <div style="
+              width: 50px;
+              height: 50px;
+              border-radius: 50%;
+              background: radial-gradient(circle, rgba(24, 18, 42, 0.95), rgba(9, 7, 16, 0.98));
+              border: 2.5px solid ${sp.auraColor};
+              box-shadow: 0 0 ${inRange ? '18px' : '8px'} ${sp.auraColor};
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              overflow: hidden;
+            ">
+              <img src="${sp.archetype.sprite}" style="width: 42px; height: 42px; object-fit: contain;" alt="${sp.archetype.name}" />
+            </div>
+            <img src="${ace.species.spriteUrl}" style="
+              position: absolute;
+              bottom: 0;
+              right: -2px;
+              width: 26px;
+              height: 26px;
+              border-radius: 50%;
+              background: #090710;
+              border: 1.5px solid ${sp.auraColor};
+              object-fit: contain;
+            " alt="${ace.species.name}" />
+            ${
+              sp.archetype.isOnlyPokemon
+                ? `<span style="
+                    position: absolute;
+                    top: -4px;
+                    left: -4px;
+                    background: #7f1d1d;
+                    color: #fde047;
+                    border: 1px solid #fbbf24;
+                    border-radius: 8px;
+                    font-size: 8px;
+                    font-weight: 800;
+                    padding: 1px 4px;
+                  ">1P💔</span>`
+                : ''
+            }
+            ${
+              disguiseMatches
+                ? `<span style="
+                    position: absolute;
+                    top: -4px;
+                    right: -4px;
+                    background: #065f46;
+                    color: #6ee7b7;
+                    border: 1px solid #10b981;
+                    border-radius: 8px;
+                    font-size: 8px;
+                    font-weight: 800;
+                    padding: 1px 4px;
+                  ">🎭!</span>`
+                : ''
+            }
+          </div>
+        `,
+        iconSize: [62, 62],
+        iconAnchor: [31, 31]
+      });
+
+      L.marker([sp.lat, sp.lng], { icon: trIcon })
+        .on('click', () => onSelectSpawn(sp, inRange, Math.round(dist)))
+        .addTo(group);
+    });
+  }, [spawns, waypoints, playerPos, disguise, interactionRadius, onSelectSpawn, onSelectWaypoint]);
+
+  const nudgeStep = (dLat: number, dLng: number) => {
+    sounds.playUiTap();
+    onMovePlayer(playerPos.lat + dLat, playerPos.lng + dLng);
+  };
+
+  // Darkness Eclipse vignette intensity scales with worldDarknessIndex (0..100)
+  const eclipseOpacity = Math.min(0.46, 0.1 + (worldDarknessIndex / 100) * 0.36);
+
+  return (
+    <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
+      <div ref={mapContainerRef} style={{ width: '100%', height: '100%' }} />
+
+      {/* Dynamic World-Shifting-to-Dark Atmospheric Vignette */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          zIndex: 380,
+          background: `radial-gradient(circle at 50% 50%, transparent 48%, rgba(136, 19, 55, ${eclipseOpacity}) 100%)`
+        }}
+      />
+
+      {/* TOP ROCKET OPERATIVE HUD */}
+      <div
+        className="glass-panel game-chrome"
+        style={{
+          position: 'absolute',
+          top: 'calc(var(--safe-top) + 6px)',
+          left: '10px',
+          right: '10px',
+          maxWidth: '540px',
+          margin: '0 auto',
+          padding: '9px 12px',
+          zIndex: 450,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '7px'
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+          {/* Rank & Favor */}
+          <button
+            type="button"
+            onClick={onOpenSagaHQ}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              background: 'none',
+              border: 'none',
+              color: '#f8fafc',
+              cursor: 'pointer',
+              textAlign: 'left'
+            }}
+          >
+            <img
+              src="/sprites/items/executive_crest.png"
+              alt="Rank Crest"
+              style={{ width: '34px', height: '34px', objectFit: 'contain' }}
+            />
+            <div>
+              <div className="font-display" style={{ fontSize: '0.74rem', fontWeight: 800, color: '#fda4af' }}>
+                RANK {rankInfo.rank}: {rankInfo.title.toUpperCase()}
+              </div>
+              <div style={{ fontSize: '0.67rem', color: '#cbd5e1' }}>
+                👑 {giovanniFavor}
+                {nextRank ? ` / ${nextRank.minFavor} Favor` : ' (MAX)'} • 🌑 Eclipse {worldDarknessIndex}%
+              </div>
+            </div>
+          </button>
+
+          {/* Resources */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span
+              style={{
+                padding: '3px 8px',
+                borderRadius: '999px',
+                background: 'rgba(56, 189, 248, 0.15)',
+                border: '1px solid rgba(56, 189, 248, 0.35)',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                color: '#7dd3fc'
+              }}
+            >
+              ⚡ {snagEnergy}
+            </span>
+            <span
+              style={{
+                padding: '3px 8px',
+                borderRadius: '999px',
+                background: 'rgba(251, 191, 36, 0.15)',
+                border: '1px solid rgba(251, 191, 36, 0.35)',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                color: '#fde047'
+              }}
+            >
+              💴 {credits}
+            </span>
+          </div>
+        </div>
+
+        {/* Conscience Meter Bar (Shadow <-> Humanity) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ fontSize: '0.64rem', color: '#c084fc', fontWeight: 700 }}>🌑 Ruthless</span>
+          <div
+            style={{
+              flex: 1,
+              height: '6px',
+              borderRadius: '999px',
+              background: 'linear-gradient(90deg, #9333ea 0%, #e11d48 50%, #38bdf8 100%)',
+              position: 'relative'
+            }}
+          >
+            <div
+              style={{
+                position: 'absolute',
+                top: '-3px',
+                left: `calc(${Math.min(100, Math.max(0, humanityScore))}% - 6px)`,
+                width: '12px',
+                height: '12px',
+                borderRadius: '50%',
+                background: '#ffffff',
+                border: '2px solid #090710',
+                boxShadow: '0 0 8px #fff'
+              }}
+            />
+          </div>
+          <span style={{ fontSize: '0.64rem', color: '#7dd3fc', fontWeight: 700 }}>🩵 Heart {humanityScore}</span>
+        </div>
+      </div>
+
+      {/* LEFT FLOATING ACTION STACK: Disguise Quick-Switch + Saga HQ + Partner */}
+      <div
+        className="game-chrome"
+        style={{
+          position: 'absolute',
+          left: '12px',
+          bottom: 'calc(var(--safe-bottom) + 84px)',
+          zIndex: 450,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px'
+        }}
+      >
+        {/* Partner Buddy Pill */}
+        {partnerPokemon && partnerSpecies && (
+          <button
+            type="button"
+            onClick={onOpenHideout}
+            className="glass-card"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '7px',
+              padding: '5px 10px 5px 6px',
+              borderRadius: '999px',
+              color: '#f8fafc',
+              cursor: 'pointer',
+              border: '1.5px solid rgba(251, 113, 133, 0.5)'
+            }}
+          >
+            <img
+              src={partnerSpecies.spriteUrl}
+              onError={(e) => {
+                e.currentTarget.src = partnerSpecies.fallbackSpriteUrl;
+              }}
+              alt={partnerSpecies.name}
+              style={{ width: '32px', height: '32px', objectFit: 'contain' }}
+            />
+            <div style={{ textAlign: 'left' }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: 800 }}>
+                {partnerPokemon.nickname || partnerSpecies.name}
+              </div>
+              <div style={{ fontSize: '0.6rem', color: '#94a3b8' }}>
+                {(buddyProgressKm * 1000).toFixed(0)}/1000m Candy
+              </div>
+            </div>
+          </button>
+        )}
+
+        {/* Active Disguise Button */}
+        <button
+          type="button"
+          onClick={onOpenDisguiseWardrobe}
+          className="glass-card"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '8px 12px',
+            borderRadius: '999px',
+            color: '#f8fafc',
+            cursor: 'pointer',
+            border: '1.5px solid rgba(16, 185, 129, 0.55)'
+          }}
+        >
+          <span style={{ fontSize: '1.15rem' }}>{disguise.icon}</span>
+          <div style={{ textAlign: 'left' }}>
+            <div style={{ fontSize: '0.62rem', color: '#6ee7b7', fontWeight: 800 }}>DISGUISE</div>
+            <div style={{ fontSize: '0.72rem', fontWeight: 700, maxWidth: '125px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {disguise.name}
+            </div>
+          </div>
+        </button>
+
+        {/* Giovanni Saga Button */}
+        <button
+          type="button"
+          onClick={onOpenSagaHQ}
+          className="btn-rocket"
+          style={{ padding: '8px 13px', fontSize: '0.73rem', position: 'relative' }}
+        >
+          <Crown size={15} /> SAGA HQ
+          {availableSagaCount > 0 && (
+            <span
+              style={{
+                position: 'absolute',
+                top: '-5px',
+                right: '-5px',
+                background: '#fbbf24',
+                color: '#090710',
+                fontSize: '10px',
+                fontWeight: 900,
+                padding: '1px 6px',
+                borderRadius: '999px'
+              }}
+            >
+              {availableSagaCount}!
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* RIGHT FLOATING CONTROLS: Drive Mode, Sound & Virtual Scout Pad */}
+      <div
+        className="game-chrome"
+        style={{
+          position: 'absolute',
+          right: '12px',
+          bottom: 'calc(var(--safe-bottom) + 84px)',
+          zIndex: 450,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: '8px'
+        }}
+      >
+        {activeLureTimeLeft > 0 && (
+          <div
+            className="glass-card"
+            style={{ padding: '4px 9px', fontSize: '0.68rem', color: '#e9d5ff', display: 'flex', alignItems: 'center', gap: '4px' }}
+          >
+            <Radio size={12} /> Beacon {Math.ceil(activeLureTimeLeft / 60)}m
+          </div>
+        )}
+
+        <div style={{ display: 'flex', gap: '6px' }}>
+          <button
+            type="button"
+            onClick={onToggleSound}
+            className="btn-secondary"
+            aria-label="Toggle Sound"
+            style={{ width: '38px', height: '38px', padding: 0 }}
+          >
+            {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          </button>
+          <button
+            type="button"
+            onClick={onToggleDriveMode}
+            className="btn-secondary"
+            aria-label="Toggle Passenger Radar Boost"
+            style={{
+              height: '38px',
+              padding: '0 10px',
+              fontSize: '0.7rem',
+              borderColor: driveMode ? '#fbbf24' : undefined,
+              color: driveMode ? '#fde047' : undefined
+            }}
+          >
+            <Car size={15} /> {driveMode ? '140m' : '90m'}
+          </button>
+        </div>
+
+        {/* Compact 4-Way Street Patrol Pad */}
+        <div
+          className="glass-card"
+          style={{
+            padding: '5px',
+            borderRadius: '18px',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 28px)',
+            gridTemplateRows: 'repeat(3, 28px)',
+            gap: '2px',
+            alignItems: 'center',
+            justifyItems: 'center'
+          }}
+        >
+          <div />
+          <button
+            type="button"
+            aria-label="Patrol North"
+            onClick={() => nudgeStep(0.00028, 0)}
+            style={{ width: '28px', height: '28px', borderRadius: '8px', background: 'rgba(225,29,72,0.22)', border: '1px solid rgba(251,113,133,0.4)', color: '#fff', cursor: 'pointer', fontSize: '11px' }}
+          >
+            ▲
+          </button>
+          <div />
+          <button
+            type="button"
+            aria-label="Patrol West"
+            onClick={() => nudgeStep(0, -0.00034)}
+            style={{ width: '28px', height: '28px', borderRadius: '8px', background: 'rgba(225,29,72,0.22)', border: '1px solid rgba(251,113,133,0.4)', color: '#fff', cursor: 'pointer', fontSize: '11px' }}
+          >
+            ◀
+          </button>
+          <Compass size={14} color="#fb7185" />
+          <button
+            type="button"
+            aria-label="Patrol East"
+            onClick={() => nudgeStep(0, 0.00034)}
+            style={{ width: '28px', height: '28px', borderRadius: '8px', background: 'rgba(225,29,72,0.22)', border: '1px solid rgba(251,113,133,0.4)', color: '#fff', cursor: 'pointer', fontSize: '11px' }}
+          >
+            ▶
+          </button>
+          <div />
+          <button
+            type="button"
+            aria-label="Patrol South"
+            onClick={() => nudgeStep(-0.00028, 0)}
+            style={{ width: '28px', height: '28px', borderRadius: '8px', background: 'rgba(225,29,72,0.22)', border: '1px solid rgba(251,113,133,0.4)', color: '#fff', cursor: 'pointer', fontSize: '11px' }}
+          >
+            ▼
+          </button>
+          <div />
+        </div>
+      </div>
+    </div>
+  );
+}
