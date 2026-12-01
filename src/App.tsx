@@ -7,7 +7,12 @@ import {
   saveActiveSpawns,
   saveGameState
 } from './services/storageService';
-import { generateTrainerSpawns, generateWaypoints, getDistanceMeters } from './services/locationService';
+import {
+  createEncounterFromArchetype,
+  generateTrainerSpawns,
+  generateWaypoints,
+  getDistanceMeters
+} from './services/locationService';
 import { getPokemonByDex } from './services/pokedexService';
 import { DISGUISES, OPERATIVES } from './data/operativesData';
 import { GADGET_RECIPES, ROCKET_ITEMS } from './data/itemsData';
@@ -20,6 +25,7 @@ import {
   ConscienceChoiceType,
   EmotionalState,
   GameState,
+  HeistOperation,
   SagaBranchChoice,
   SagaChapter,
   ToastNotification,
@@ -33,6 +39,7 @@ import DisguiseWardrobeModal from './components/DisguiseWardrobeModal';
 import TrainerEncounterModal from './components/TrainerEncounterModal';
 import RocketHideout from './components/RocketHideout';
 import SagaHeadquartersModal from './components/SagaHeadquartersModal';
+import HeistOperationsModal from './components/HeistOperationsModal';
 import RocketDex from './components/RocketDex';
 import WaypointAndRaidModal from './components/WaypointAndRaidModal';
 import { MissionDirectivesView, Navigation, SettingsView, ToastBanner } from './components/NavigationAndChrome';
@@ -52,6 +59,12 @@ export default function App() {
   const [showOperativeSelect, setShowOperativeSelect] = useState<boolean>(!gameState.hasChosenOperative);
   const [showWardrobe, setShowWardrobe] = useState<boolean>(false);
   const [showSagaHQ, setShowSagaHQ] = useState<boolean>(false);
+  const [showHeists, setShowHeists] = useState<boolean>(false);
+  const [heistStageProgress, setHeistStageProgress] = useState<Record<string, number>>({});
+  const [activeHeistContext, setActiveHeistContext] = useState<{
+    heist: HeistOperation;
+    stageIdx: number;
+  } | null>(null);
   const [activeEncounter, setActiveEncounter] = useState<TrainerEncounterSpawn | null>(null);
   const [activeWaypointState, setActiveWaypointState] = useState<{
     wp: Waypoint;
@@ -425,6 +438,71 @@ export default function App() {
         }
       };
     });
+
+    // Advance Special Heist Operation Stage if this encounter came from a Heist!
+    if (activeHeistContext && res.outcome !== 'lost' && res.outcome !== 'walked_away') {
+      const { heist, stageIdx } = activeHeistContext;
+      setActiveHeistContext(null);
+      const nextIdx = stageIdx + 1;
+
+      if (nextIdx >= heist.stages.length) {
+        // Heist Completed! Award Grand Prize Pokemon & Bonus Loot!
+        const prizeSp = getPokemonByDex(heist.completionReward.bonusDexNr);
+        setHeistStageProgress((p) => ({ ...p, [heist.id]: 0 }));
+        setGameState((prev) => {
+          const alreadyDone = (prev.completedHeists || []).includes(heist.id);
+          const prizeMon: CapturedPokemon = {
+            instanceId: `heist_prize_${prizeSp.dexNr}_${Date.now()}`,
+            dexNr: prizeSp.dexNr,
+            nickname: heist.completionReward.bonusPokemonLabel,
+            cp: Math.round(prizeSp.maxCp * 0.68),
+            isShiny: Math.random() < 0.12,
+            emotionalState: 'liberated',
+            isShadowBoosted: false,
+            trustLevel: 6,
+            trustXP: 0,
+            capturedAt: Date.now(),
+            originStory: {
+              trainerName: heist.title,
+              trainerClass: heist.locationLabel,
+              wasOnlyPokemon: false,
+              moralWeight: 'neutral',
+              note: `Claimed as Grand Syndicate Prize upon clearing all 3 stages of ${heist.title}!`
+            },
+            quickMoveId: prizeSp.quickMoves[0]?.id || 'TACKLE_FAST',
+            chargedMoveId: prizeSp.chargedMoves[0]?.id || 'STRUGGLE',
+            timesFed: 0,
+            timesTrained: 0,
+            kmWalked: 0
+          };
+
+          return {
+            ...prev,
+            completedHeists: alreadyDone ? prev.completedHeists : [...(prev.completedHeists || []), heist.id],
+            giovanniFavor: prev.giovanniFavor + heist.completionReward.favor,
+            inventory: {
+              ...prev.inventory,
+              rocket_credits: (prev.inventory.rocket_credits || 0) + heist.completionReward.credits,
+              shadow_shards: (prev.inventory.shadow_shards || 0) + heist.completionReward.shadowShards
+            },
+            seenDex: { ...prev.seenDex, [prizeSp.dexNr]: 1 },
+            snaggedDex: { ...prev.snaggedDex, [prizeSp.dexNr]: 1 },
+            hideoutRoster: alreadyDone ? prev.hideoutRoster : [prizeMon, ...prev.hideoutRoster]
+          };
+        });
+        showToast(
+          `🏆 ${heist.title} Complete!`,
+          `Recruited ${heist.completionReward.bonusPokemonLabel} + 💴 ${heist.completionReward.credits}!`,
+          'shadow'
+        );
+      } else {
+        setHeistStageProgress((p) => ({ ...p, [heist.id]: nextIdx }));
+        setShowHeists(true);
+        showToast('Heist Stage Cleared!', `Proceed to Stage ${nextIdx + 1}/${heist.stages.length}!`, 'success');
+      }
+    } else if (activeHeistContext) {
+      setActiveHeistContext(null);
+    }
   };
 
   // Complete Saga Chapter (Act VI awards Armored Mewtwo!)
@@ -515,6 +593,7 @@ export default function App() {
           }
           onOpenDisguiseWardrobe={() => setShowWardrobe(true)}
           onOpenSagaHQ={() => setShowSagaHQ(true)}
+          onOpenHeists={() => setShowHeists(true)}
           onOpenHideout={() => setCurrentTab('hideout')}
           onSelectSpawn={(sp, inRange, distMeters) => {
             if (!inRange) {
@@ -798,6 +877,23 @@ export default function App() {
           onSelectExecutive={(id) => setGameState((p) => ({ ...p, activeExecutiveId: id }))}
           onCompleteSagaChapter={handleCompleteSagaChapter}
           onClose={() => setShowSagaHQ(false)}
+        />
+      )}
+
+      {showHeists && (
+        <HeistOperationsModal
+          giovanniFavor={gameState.giovanniFavor}
+          equippedDisguiseId={gameState.equippedDisguiseId}
+          completedHeists={gameState.completedHeists || []}
+          heistStageProgress={heistStageProgress}
+          onOpenWardrobe={() => setShowWardrobe(true)}
+          onLaunchHeistStage={(heist, stage, stageIdx) => {
+            setShowHeists(false);
+            setActiveHeistContext({ heist, stageIdx });
+            const spawned = createEncounterFromArchetype(stage.trainerArchetypeId, playerPos.lat, playerPos.lng);
+            setActiveEncounter(spawned);
+          }}
+          onClose={() => setShowHeists(false)}
         />
       )}
 

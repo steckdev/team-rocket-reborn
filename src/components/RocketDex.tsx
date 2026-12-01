@@ -58,7 +58,7 @@ export default function RocketDex({ seenDex, snaggedDex }: RocketDexProps) {
       <div style={{ display: 'flex', gap: '6px', padding: '4px 14px 8px' }}>
         {[
           { id: 'kanto', label: 'Kanto #001–151' },
-          { id: 'johto', label: 'Dark Surge (Johto)' },
+          { id: 'johto', label: 'Johto #152–251' },
           { id: 'snagged', label: `Acquired (${snaggedCount})` }
         ].map((tab) => (
           <button

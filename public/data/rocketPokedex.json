@@ -2945,6 +2945,11 @@
         "toId": "VILEPLUME",
         "toDexNr": 45,
         "candies": 100
+      },
+      {
+        "toId": "BELLOSSOM",
+        "toDexNr": 182,
+        "candies": 100
       }
     ],
     "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm44.icon.png",
@@ -4097,6 +4102,11 @@
       {
         "toId": "POLIWRATH",
         "toDexNr": 62,
+        "candies": 100
+      },
+      {
+        "toId": "POLITOED",
+        "toDexNr": 186,
         "candies": 100
       }
     ],
@@ -9179,7 +9189,13 @@
         "energy": 80
       }
     ],
-    "evolutions": [],
+    "evolutions": [
+      {
+        "toId": "PORYGON2",
+        "toDexNr": 233,
+        "candies": 25
+      }
+    ],
     "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm137.icon.png",
     "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm137.s.icon.png",
     "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/137.png",
@@ -10121,6 +10137,1179 @@
     "cryFreq": 347
   },
   {
+    "dexNr": 152,
+    "id": "CHIKORITA",
+    "name": "Chikorita",
+    "generation": 2,
+    "primaryType": "Grass",
+    "secondaryType": null,
+    "stats": {
+      "attack": 92,
+      "defense": 122,
+      "stamina": 128
+    },
+    "minCp": 131,
+    "maxCp": 935,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "VINE_WHIP_FAST",
+        "name": "Vine Whip",
+        "type": "Grass",
+        "power": 5,
+        "energy": 8
+      },
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "MAGICAL_LEAF_FAST",
+        "name": "Magical Leaf",
+        "type": "Grass",
+        "power": 10,
+        "energy": 10
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "ENERGY_BALL",
+        "name": "Energy Ball",
+        "type": "Grass",
+        "power": 80,
+        "energy": 45
+      },
+      {
+        "id": "GRASS_KNOT",
+        "name": "Grass Knot",
+        "type": "Grass",
+        "power": 90,
+        "energy": 50
+      },
+      {
+        "id": "BODY_SLAM",
+        "name": "Body Slam",
+        "type": "Normal",
+        "power": 55,
+        "energy": 35
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "BAYLEEF",
+        "toDexNr": 153,
+        "candies": 25
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm152.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm152.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/152.png",
+    "backgroundUrl": "/assets/backgrounds/grass_square.png",
+    "cryFreq": 384
+  },
+  {
+    "dexNr": 153,
+    "id": "BAYLEEF",
+    "name": "Bayleef",
+    "generation": 2,
+    "primaryType": "Grass",
+    "secondaryType": null,
+    "stats": {
+      "attack": 122,
+      "defense": 155,
+      "stamina": 155
+    },
+    "minCp": 204,
+    "maxCp": 1454,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "RAZOR_LEAF_FAST",
+        "name": "Razor Leaf",
+        "type": "Grass",
+        "power": 9,
+        "energy": 6
+      },
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "MAGICAL_LEAF_FAST",
+        "name": "Magical Leaf",
+        "type": "Grass",
+        "power": 10,
+        "energy": 10
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "ENERGY_BALL",
+        "name": "Energy Ball",
+        "type": "Grass",
+        "power": 80,
+        "energy": 45
+      },
+      {
+        "id": "GRASS_KNOT",
+        "name": "Grass Knot",
+        "type": "Grass",
+        "power": 90,
+        "energy": 50
+      },
+      {
+        "id": "ANCIENT_POWER",
+        "name": "Ancient Power",
+        "type": "Rock",
+        "power": 60,
+        "energy": 45
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "MEGANIUM",
+        "toDexNr": 154,
+        "candies": 100
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm153.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm153.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/153.png",
+    "backgroundUrl": "/assets/backgrounds/grass_square.png",
+    "cryFreq": 421
+  },
+  {
+    "dexNr": 154,
+    "id": "MEGANIUM",
+    "name": "Meganium",
+    "generation": 2,
+    "primaryType": "Grass",
+    "secondaryType": null,
+    "stats": {
+      "attack": 168,
+      "defense": 202,
+      "stamina": 190
+    },
+    "minCp": 337,
+    "maxCp": 2410,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "RAZOR_LEAF_FAST",
+        "name": "Razor Leaf",
+        "type": "Grass",
+        "power": 9,
+        "energy": 6
+      },
+      {
+        "id": "VINE_WHIP_FAST",
+        "name": "Vine Whip",
+        "type": "Grass",
+        "power": 5,
+        "energy": 8
+      },
+      {
+        "id": "MAGICAL_LEAF_FAST",
+        "name": "Magical Leaf",
+        "type": "Grass",
+        "power": 10,
+        "energy": 10
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "PETAL_BLIZZARD",
+        "name": "Petal Blizzard",
+        "type": "Grass",
+        "power": 110,
+        "energy": 65
+      },
+      {
+        "id": "SOLAR_BEAM",
+        "name": "Solar Beam",
+        "type": "Grass",
+        "power": 150,
+        "energy": 80
+      },
+      {
+        "id": "EARTHQUAKE",
+        "name": "Earthquake",
+        "type": "Ground",
+        "power": 120,
+        "energy": 65
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm154.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm154.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/154.png",
+    "backgroundUrl": "/assets/backgrounds/grass_square.png",
+    "cryFreq": 458
+  },
+  {
+    "dexNr": 155,
+    "id": "CYNDAQUIL",
+    "name": "Cyndaquil",
+    "generation": 2,
+    "primaryType": "Fire",
+    "secondaryType": null,
+    "stats": {
+      "attack": 116,
+      "defense": 93,
+      "stamina": 118
+    },
+    "minCp": 137,
+    "maxCp": 980,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "EMBER_FAST",
+        "name": "Ember",
+        "type": "Fire",
+        "power": 4,
+        "energy": 9
+      },
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "FLAME_CHARGE",
+        "name": "Flame Charge",
+        "type": "Fire",
+        "power": 65,
+        "energy": 50
+      },
+      {
+        "id": "SWIFT",
+        "name": "Swift",
+        "type": "Normal",
+        "power": 55,
+        "energy": 35
+      },
+      {
+        "id": "FLAMETHROWER",
+        "name": "Flamethrower",
+        "type": "Fire",
+        "power": 90,
+        "energy": 55
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "QUILAVA",
+        "toDexNr": 156,
+        "candies": 25
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm155.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm155.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/155.png",
+    "backgroundUrl": "/assets/backgrounds/fire_square.png",
+    "cryFreq": 495
+  },
+  {
+    "dexNr": 156,
+    "id": "QUILAVA",
+    "name": "Quilava",
+    "generation": 2,
+    "primaryType": "Fire",
+    "secondaryType": null,
+    "stats": {
+      "attack": 158,
+      "defense": 126,
+      "stamina": 151
+    },
+    "minCp": 231,
+    "maxCp": 1653,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "EMBER_FAST",
+        "name": "Ember",
+        "type": "Fire",
+        "power": 4,
+        "energy": 9
+      },
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "FLAME_CHARGE",
+        "name": "Flame Charge",
+        "type": "Fire",
+        "power": 65,
+        "energy": 50
+      },
+      {
+        "id": "DIG",
+        "name": "Dig",
+        "type": "Ground",
+        "power": 70,
+        "energy": 50
+      },
+      {
+        "id": "FLAMETHROWER",
+        "name": "Flamethrower",
+        "type": "Fire",
+        "power": 90,
+        "energy": 55
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "TYPHLOSION",
+        "toDexNr": 157,
+        "candies": 100
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm156.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm156.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/156.png",
+    "backgroundUrl": "/assets/backgrounds/fire_square.png",
+    "cryFreq": 532
+  },
+  {
+    "dexNr": 157,
+    "id": "TYPHLOSION",
+    "name": "Typhlosion",
+    "generation": 2,
+    "primaryType": "Fire",
+    "secondaryType": null,
+    "stats": {
+      "attack": 223,
+      "defense": 173,
+      "stamina": 186
+    },
+    "minCp": 404,
+    "maxCp": 2889,
+    "tierGrade": "B+",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "EMBER_FAST",
+        "name": "Ember",
+        "type": "Fire",
+        "power": 4,
+        "energy": 9
+      },
+      {
+        "id": "SHADOW_CLAW_FAST",
+        "name": "Shadow Claw",
+        "type": "Ghost",
+        "power": 6,
+        "energy": 8
+      },
+      {
+        "id": "INCINERATE_FAST",
+        "name": "Incinerate",
+        "type": "Fire",
+        "power": 20,
+        "energy": 20
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "FIRE_BLAST",
+        "name": "Fire Blast",
+        "type": "Fire",
+        "power": 140,
+        "energy": 80
+      },
+      {
+        "id": "OVERHEAT",
+        "name": "Overheat",
+        "type": "Fire",
+        "power": 130,
+        "energy": 55
+      },
+      {
+        "id": "SOLAR_BEAM",
+        "name": "Solar Beam",
+        "type": "Grass",
+        "power": 150,
+        "energy": 80
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm157.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm157.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/157.png",
+    "backgroundUrl": "/assets/backgrounds/fire_square.png",
+    "cryFreq": 569
+  },
+  {
+    "dexNr": 158,
+    "id": "TOTODILE",
+    "name": "Totodile",
+    "generation": 2,
+    "primaryType": "Water",
+    "secondaryType": null,
+    "stats": {
+      "attack": 117,
+      "defense": 109,
+      "stamina": 137
+    },
+    "minCp": 158,
+    "maxCp": 1131,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "WATER_GUN_FAST",
+        "name": "Water Gun",
+        "type": "Water",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "SCRATCH_FAST",
+        "name": "Scratch",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "CRUNCH",
+        "name": "Crunch",
+        "type": "Dark",
+        "power": 70,
+        "energy": 45
+      },
+      {
+        "id": "AQUA_JET",
+        "name": "Aqua Jet",
+        "type": "Water",
+        "power": 70,
+        "energy": 40
+      },
+      {
+        "id": "WATER_PULSE",
+        "name": "Water Pulse",
+        "type": "Water",
+        "power": 80,
+        "energy": 50
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "CROCONAW",
+        "toDexNr": 159,
+        "candies": 25
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm158.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm158.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/158.png",
+    "backgroundUrl": "/assets/backgrounds/water_square.png",
+    "cryFreq": 606
+  },
+  {
+    "dexNr": 159,
+    "id": "CROCONAW",
+    "name": "Croconaw",
+    "generation": 2,
+    "primaryType": "Water",
+    "secondaryType": null,
+    "stats": {
+      "attack": 150,
+      "defense": 142,
+      "stamina": 163
+    },
+    "minCp": 241,
+    "maxCp": 1722,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "WATER_GUN_FAST",
+        "name": "Water Gun",
+        "type": "Water",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "SCRATCH_FAST",
+        "name": "Scratch",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "CRUNCH",
+        "name": "Crunch",
+        "type": "Dark",
+        "power": 70,
+        "energy": 45
+      },
+      {
+        "id": "ICE_PUNCH",
+        "name": "Ice Punch",
+        "type": "Ice",
+        "power": 60,
+        "energy": 40
+      },
+      {
+        "id": "WATER_PULSE",
+        "name": "Water Pulse",
+        "type": "Water",
+        "power": 80,
+        "energy": 50
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "FERALIGATR",
+        "toDexNr": 160,
+        "candies": 100
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm159.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm159.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/159.png",
+    "backgroundUrl": "/assets/backgrounds/water_square.png",
+    "cryFreq": 223
+  },
+  {
+    "dexNr": 160,
+    "id": "FERALIGATR",
+    "name": "Feraligatr",
+    "generation": 2,
+    "primaryType": "Water",
+    "secondaryType": null,
+    "stats": {
+      "attack": 205,
+      "defense": 188,
+      "stamina": 198
+    },
+    "minCp": 400,
+    "maxCp": 2857,
+    "tierGrade": "B+",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "WATERFALL_FAST",
+        "name": "Waterfall",
+        "type": "Water",
+        "power": 11,
+        "energy": 10
+      },
+      {
+        "id": "BITE_FAST",
+        "name": "Bite",
+        "type": "Dark",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "ICE_FANG_FAST",
+        "name": "Ice Fang",
+        "type": "Ice",
+        "power": 8,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "CRUNCH",
+        "name": "Crunch",
+        "type": "Dark",
+        "power": 70,
+        "energy": 45
+      },
+      {
+        "id": "HYDRO_PUMP",
+        "name": "Hydro Pump",
+        "type": "Water",
+        "power": 130,
+        "energy": 75
+      },
+      {
+        "id": "ICE_BEAM",
+        "name": "Ice Beam",
+        "type": "Ice",
+        "power": 90,
+        "energy": 55
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm160.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm160.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/160.png",
+    "backgroundUrl": "/assets/backgrounds/water_square.png",
+    "cryFreq": 260
+  },
+  {
+    "dexNr": 161,
+    "id": "SENTRET",
+    "name": "Sentret",
+    "generation": 2,
+    "primaryType": "Normal",
+    "secondaryType": null,
+    "stats": {
+      "attack": 79,
+      "defense": 73,
+      "stamina": 111
+    },
+    "minCp": 87,
+    "maxCp": 618,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "SCRATCH_FAST",
+        "name": "Scratch",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "QUICK_ATTACK_FAST",
+        "name": "Quick Attack",
+        "type": "Normal",
+        "power": 5,
+        "energy": 8
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "DIG",
+        "name": "Dig",
+        "type": "Ground",
+        "power": 70,
+        "energy": 50
+      },
+      {
+        "id": "BRICK_BREAK",
+        "name": "Brick Break",
+        "type": "Fighting",
+        "power": 50,
+        "energy": 40
+      },
+      {
+        "id": "GRASS_KNOT",
+        "name": "Grass Knot",
+        "type": "Grass",
+        "power": 90,
+        "energy": 50
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "FURRET",
+        "toDexNr": 162,
+        "candies": 25
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm161.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm161.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/161.png",
+    "backgroundUrl": "/assets/backgrounds/normal_square.png",
+    "cryFreq": 297
+  },
+  {
+    "dexNr": 162,
+    "id": "FURRET",
+    "name": "Furret",
+    "generation": 2,
+    "primaryType": "Normal",
+    "secondaryType": null,
+    "stats": {
+      "attack": 148,
+      "defense": 125,
+      "stamina": 198
+    },
+    "minCp": 246,
+    "maxCp": 1758,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "QUICK_ATTACK_FAST",
+        "name": "Quick Attack",
+        "type": "Normal",
+        "power": 5,
+        "energy": 8
+      },
+      {
+        "id": "SUCKER_PUNCH_FAST",
+        "name": "Sucker Punch",
+        "type": "Dark",
+        "power": 8,
+        "energy": 7
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "DIG",
+        "name": "Dig",
+        "type": "Ground",
+        "power": 70,
+        "energy": 50
+      },
+      {
+        "id": "BRICK_BREAK",
+        "name": "Brick Break",
+        "type": "Fighting",
+        "power": 50,
+        "energy": 40
+      },
+      {
+        "id": "HYPER_BEAM",
+        "name": "Hyper Beam",
+        "type": "Normal",
+        "power": 150,
+        "energy": 80
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm162.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm162.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/162.png",
+    "backgroundUrl": "/assets/backgrounds/normal_square.png",
+    "cryFreq": 334
+  },
+  {
+    "dexNr": 163,
+    "id": "HOOTHOOT",
+    "name": "Hoothoot",
+    "generation": 2,
+    "primaryType": "Normal",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 67,
+      "defense": 88,
+      "stamina": 155
+    },
+    "minCp": 95,
+    "maxCp": 677,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "FEINT_ATTACK_FAST",
+        "name": "Feint Attack",
+        "type": "Dark",
+        "power": 6,
+        "energy": 6
+      },
+      {
+        "id": "PECK_FAST",
+        "name": "Peck",
+        "type": "Flying",
+        "power": 6,
+        "energy": 8
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "AERIAL_ACE",
+        "name": "Aerial Ace",
+        "type": "Flying",
+        "power": 60,
+        "energy": 45
+      },
+      {
+        "id": "SKY_ATTACK",
+        "name": "Sky Attack",
+        "type": "Flying",
+        "power": 75,
+        "energy": 50
+      },
+      {
+        "id": "NIGHT_SHADE",
+        "name": "Night Shade",
+        "type": "Ghost",
+        "power": 70,
+        "energy": 45
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "NOCTOWL",
+        "toDexNr": 164,
+        "candies": 50
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm163.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm163.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/163.png",
+    "backgroundUrl": "/assets/backgrounds/normal_square.png",
+    "cryFreq": 371
+  },
+  {
+    "dexNr": 164,
+    "id": "NOCTOWL",
+    "name": "Noctowl",
+    "generation": 2,
+    "primaryType": "Normal",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 145,
+      "defense": 156,
+      "stamina": 225
+    },
+    "minCp": 283,
+    "maxCp": 2024,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "WING_ATTACK_FAST",
+        "name": "Wing Attack",
+        "type": "Flying",
+        "power": 5,
+        "energy": 8
+      },
+      {
+        "id": "EXTRASENSORY_FAST",
+        "name": "Extrasensory",
+        "type": "Psychic",
+        "power": 8,
+        "energy": 10
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "PSYCHIC",
+        "name": "Psychic",
+        "type": "Psychic",
+        "power": 75,
+        "energy": 55
+      },
+      {
+        "id": "SKY_ATTACK",
+        "name": "Sky Attack",
+        "type": "Flying",
+        "power": 75,
+        "energy": 50
+      },
+      {
+        "id": "NIGHT_SHADE",
+        "name": "Night Shade",
+        "type": "Ghost",
+        "power": 70,
+        "energy": 45
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm164.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm164.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/164.png",
+    "backgroundUrl": "/assets/backgrounds/normal_square.png",
+    "cryFreq": 408
+  },
+  {
+    "dexNr": 165,
+    "id": "LEDYBA",
+    "name": "Ledyba",
+    "generation": 2,
+    "primaryType": "Bug",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 72,
+      "defense": 118,
+      "stamina": 120
+    },
+    "minCp": 102,
+    "maxCp": 728,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "BUG_BITE_FAST",
+        "name": "Bug Bite",
+        "type": "Bug",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "SILVER_WIND",
+        "name": "Silver Wind",
+        "type": "Bug",
+        "power": 75,
+        "energy": 45
+      },
+      {
+        "id": "SWIFT",
+        "name": "Swift",
+        "type": "Normal",
+        "power": 55,
+        "energy": 35
+      },
+      {
+        "id": "AERIAL_ACE",
+        "name": "Aerial Ace",
+        "type": "Flying",
+        "power": 60,
+        "energy": 45
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "LEDIAN",
+        "toDexNr": 166,
+        "candies": 25
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm165.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm165.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/165.png",
+    "backgroundUrl": "/assets/backgrounds/bug_square.png",
+    "cryFreq": 445
+  },
+  {
+    "dexNr": 166,
+    "id": "LEDIAN",
+    "name": "Ledian",
+    "generation": 2,
+    "primaryType": "Bug",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 107,
+      "defense": 179,
+      "stamina": 146
+    },
+    "minCp": 188,
+    "maxCp": 1346,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "STRUGGLE_BUG_FAST",
+        "name": "Struggle Bug",
+        "type": "Bug",
+        "power": 9,
+        "energy": 8
+      },
+      {
+        "id": "BUG_BITE_FAST",
+        "name": "Bug Bite",
+        "type": "Bug",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "COUNTER_FAST",
+        "name": "Counter",
+        "type": "Fighting",
+        "power": 8,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "BUG_BUZZ",
+        "name": "Bug Buzz",
+        "type": "Bug",
+        "power": 100,
+        "energy": 60
+      },
+      {
+        "id": "SILVER_WIND",
+        "name": "Silver Wind",
+        "type": "Bug",
+        "power": 75,
+        "energy": 45
+      },
+      {
+        "id": "AERIAL_ACE",
+        "name": "Aerial Ace",
+        "type": "Flying",
+        "power": 60,
+        "energy": 45
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm166.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm166.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/166.png",
+    "backgroundUrl": "/assets/backgrounds/bug_square.png",
+    "cryFreq": 482
+  },
+  {
+    "dexNr": 167,
+    "id": "SPINARAK",
+    "name": "Spinarak",
+    "generation": 2,
+    "primaryType": "Bug",
+    "secondaryType": "Poison",
+    "stats": {
+      "attack": 105,
+      "defense": 73,
+      "stamina": 120
+    },
+    "minCp": 114,
+    "maxCp": 816,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "POISON_STING_FAST",
+        "name": "Poison Sting",
+        "type": "Poison",
+        "power": 4,
+        "energy": 9
+      },
+      {
+        "id": "BUG_BITE_FAST",
+        "name": "Bug Bite",
+        "type": "Bug",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "NIGHT_SLASH",
+        "name": "Night Slash",
+        "type": "Dark",
+        "power": 50,
+        "energy": 35
+      },
+      {
+        "id": "SIGNAL_BEAM",
+        "name": "Signal Beam",
+        "type": "Bug",
+        "power": 75,
+        "energy": 55
+      },
+      {
+        "id": "CROSS_POISON",
+        "name": "Cross Poison",
+        "type": "Poison",
+        "power": 50,
+        "energy": 35
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "ARIADOS",
+        "toDexNr": 168,
+        "candies": 50
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm167.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm167.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/167.png",
+    "backgroundUrl": "/assets/backgrounds/bug_square.png",
+    "cryFreq": 519
+  },
+  {
+    "dexNr": 168,
+    "id": "ARIADOS",
+    "name": "Ariados",
+    "generation": 2,
+    "primaryType": "Bug",
+    "secondaryType": "Poison",
+    "stats": {
+      "attack": 161,
+      "defense": 124,
+      "stamina": 172
+    },
+    "minCp": 248,
+    "maxCp": 1772,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "POISON_STING_FAST",
+        "name": "Poison Sting",
+        "type": "Poison",
+        "power": 4,
+        "energy": 9
+      },
+      {
+        "id": "INFESTATION_FAST",
+        "name": "Infestation",
+        "type": "Bug",
+        "power": 6,
+        "energy": 12
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "SHADOW_SNEAK",
+        "name": "Shadow Sneak",
+        "type": "Ghost",
+        "power": 75,
+        "energy": 50
+      },
+      {
+        "id": "MEGAHORN",
+        "name": "Megahorn",
+        "type": "Bug",
+        "power": 110,
+        "energy": 55
+      },
+      {
+        "id": "CROSS_POISON",
+        "name": "Cross Poison",
+        "type": "Poison",
+        "power": 50,
+        "energy": 35
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm168.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm168.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/168.png",
+    "backgroundUrl": "/assets/backgrounds/bug_square.png",
+    "cryFreq": 556
+  },
+  {
     "dexNr": 169,
     "id": "CROBAT",
     "name": "Crobat",
@@ -10182,6 +11371,145 @@
     "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/169.png",
     "backgroundUrl": "/assets/backgrounds/poison_square.png",
     "cryFreq": 593
+  },
+  {
+    "dexNr": 170,
+    "id": "CHINCHOU",
+    "name": "Chinchou",
+    "generation": 2,
+    "primaryType": "Water",
+    "secondaryType": "Electric",
+    "stats": {
+      "attack": 106,
+      "defense": 97,
+      "stamina": 181
+    },
+    "minCp": 157,
+    "maxCp": 1119,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "BUBBLE_FAST",
+        "name": "Bubble",
+        "type": "Water",
+        "power": 8,
+        "energy": 11
+      },
+      {
+        "id": "SPARK_FAST",
+        "name": "Spark",
+        "type": "Electric",
+        "power": 5,
+        "energy": 7
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "WATER_PULSE",
+        "name": "Water Pulse",
+        "type": "Water",
+        "power": 80,
+        "energy": 50
+      },
+      {
+        "id": "THUNDERBOLT",
+        "name": "Thunderbolt",
+        "type": "Electric",
+        "power": 90,
+        "energy": 55
+      },
+      {
+        "id": "BUBBLE_BEAM",
+        "name": "Bubble Beam",
+        "type": "Water",
+        "power": 35,
+        "energy": 40
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "LANTURN",
+        "toDexNr": 171,
+        "candies": 50
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm170.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm170.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/170.png",
+    "backgroundUrl": "/assets/backgrounds/water_square.png",
+    "cryFreq": 630
+  },
+  {
+    "dexNr": 171,
+    "id": "LANTURN",
+    "name": "Lanturn",
+    "generation": 2,
+    "primaryType": "Water",
+    "secondaryType": "Electric",
+    "stats": {
+      "attack": 146,
+      "defense": 137,
+      "stamina": 268
+    },
+    "minCp": 292,
+    "maxCp": 2085,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "WATER_GUN_FAST",
+        "name": "Water Gun",
+        "type": "Water",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "CHARGE_BEAM_FAST",
+        "name": "Charge Beam",
+        "type": "Electric",
+        "power": 5,
+        "energy": 11
+      },
+      {
+        "id": "SPARK_FAST",
+        "name": "Spark",
+        "type": "Electric",
+        "power": 5,
+        "energy": 7
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "HYDRO_PUMP",
+        "name": "Hydro Pump",
+        "type": "Water",
+        "power": 130,
+        "energy": 75
+      },
+      {
+        "id": "THUNDERBOLT",
+        "name": "Thunderbolt",
+        "type": "Electric",
+        "power": 90,
+        "energy": 55
+      },
+      {
+        "id": "THUNDER",
+        "name": "Thunder",
+        "type": "Electric",
+        "power": 100,
+        "energy": 60
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm171.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm171.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/171.png",
+    "backgroundUrl": "/assets/backgrounds/water_square.png",
+    "cryFreq": 247
   },
   {
     "dexNr": 172,
@@ -10313,6 +11641,75 @@
     "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/173.png",
     "backgroundUrl": "/assets/backgrounds/fairy_square.png",
     "cryFreq": 321
+  },
+  {
+    "dexNr": 174,
+    "id": "IGGLYBUFF",
+    "name": "Igglybuff",
+    "generation": 2,
+    "primaryType": "Normal",
+    "secondaryType": "Fairy",
+    "stats": {
+      "attack": 69,
+      "defense": 32,
+      "stamina": 207
+    },
+    "minCp": 75,
+    "maxCp": 535,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "POUND_FAST",
+        "name": "Pound",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "FEINT_ATTACK_FAST",
+        "name": "Feint Attack",
+        "type": "Dark",
+        "power": 6,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "WILD_CHARGE",
+        "name": "Wild Charge",
+        "type": "Electric",
+        "power": 100,
+        "energy": 45
+      },
+      {
+        "id": "SHADOW_BALL",
+        "name": "Shadow Ball",
+        "type": "Ghost",
+        "power": 100,
+        "energy": 50
+      },
+      {
+        "id": "PSYCHIC",
+        "name": "Psychic",
+        "type": "Psychic",
+        "power": 75,
+        "energy": 55
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "JIGGLYPUFF",
+        "toDexNr": 39,
+        "candies": 25
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm174.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm174.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/174.png",
+    "backgroundUrl": "/assets/backgrounds/normal_square.png",
+    "cryFreq": 358
   },
   {
     "dexNr": 175,
@@ -10452,6 +11849,145 @@
     "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/176.png",
     "backgroundUrl": "/assets/backgrounds/fairy_square.png",
     "cryFreq": 432
+  },
+  {
+    "dexNr": 177,
+    "id": "NATU",
+    "name": "Natu",
+    "generation": 2,
+    "primaryType": "Psychic",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 134,
+      "defense": 89,
+      "stamina": 120
+    },
+    "minCp": 154,
+    "maxCp": 1102,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "PECK_FAST",
+        "name": "Peck",
+        "type": "Flying",
+        "power": 6,
+        "energy": 8
+      },
+      {
+        "id": "QUICK_ATTACK_FAST",
+        "name": "Quick Attack",
+        "type": "Normal",
+        "power": 5,
+        "energy": 8
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "NIGHT_SHADE",
+        "name": "Night Shade",
+        "type": "Ghost",
+        "power": 70,
+        "energy": 45
+      },
+      {
+        "id": "PSYSHOCK",
+        "name": "Psyshock",
+        "type": "Psychic",
+        "power": 70,
+        "energy": 40
+      },
+      {
+        "id": "DRILL_PECK",
+        "name": "Drill Peck",
+        "type": "Flying",
+        "power": 70,
+        "energy": 40
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "XATU",
+        "toDexNr": 178,
+        "candies": 50
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm177.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm177.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/177.png",
+    "backgroundUrl": "/assets/backgrounds/psychic_square.png",
+    "cryFreq": 469
+  },
+  {
+    "dexNr": 178,
+    "id": "XATU",
+    "name": "Xatu",
+    "generation": 2,
+    "primaryType": "Psychic",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 192,
+      "defense": 146,
+      "stamina": 163
+    },
+    "minCp": 306,
+    "maxCp": 2188,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "AIR_SLASH_FAST",
+        "name": "Air Slash",
+        "type": "Flying",
+        "power": 9,
+        "energy": 9
+      },
+      {
+        "id": "FEINT_ATTACK_FAST",
+        "name": "Feint Attack",
+        "type": "Dark",
+        "power": 6,
+        "energy": 6
+      },
+      {
+        "id": "PECK_FAST",
+        "name": "Peck",
+        "type": "Flying",
+        "power": 6,
+        "energy": 8
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "OMINOUS_WIND",
+        "name": "Ominous Wind",
+        "type": "Ghost",
+        "power": 45,
+        "energy": 45
+      },
+      {
+        "id": "FUTURESIGHT",
+        "name": "Future Sight",
+        "type": "Psychic",
+        "power": 110,
+        "energy": 65
+      },
+      {
+        "id": "AERIAL_ACE",
+        "name": "Aerial Ace",
+        "type": "Flying",
+        "power": 60,
+        "energy": 45
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm178.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm178.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/178.png",
+    "backgroundUrl": "/assets/backgrounds/psychic_square.png",
+    "cryFreq": 506
   },
   {
     "dexNr": 179,
@@ -10655,6 +12191,76 @@
     "cryFreq": 617
   },
   {
+    "dexNr": 182,
+    "id": "BELLOSSOM",
+    "name": "Bellossom",
+    "generation": 2,
+    "primaryType": "Grass",
+    "secondaryType": null,
+    "stats": {
+      "attack": 169,
+      "defense": 186,
+      "stamina": 181
+    },
+    "minCp": 319,
+    "maxCp": 2281,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "RAZOR_LEAF_FAST",
+        "name": "Razor Leaf",
+        "type": "Grass",
+        "power": 9,
+        "energy": 6
+      },
+      {
+        "id": "ACID_FAST",
+        "name": "Acid",
+        "type": "Poison",
+        "power": 6,
+        "energy": 8
+      },
+      {
+        "id": "BULLET_SEED_FAST",
+        "name": "Bullet Seed",
+        "type": "Grass",
+        "power": 5,
+        "energy": 13
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "LEAF_BLADE",
+        "name": "Leaf Blade",
+        "type": "Grass",
+        "power": 70,
+        "energy": 35
+      },
+      {
+        "id": "PETAL_BLIZZARD",
+        "name": "Petal Blizzard",
+        "type": "Grass",
+        "power": 110,
+        "energy": 65
+      },
+      {
+        "id": "DAZZLING_GLEAM",
+        "name": "Dazzling Gleam",
+        "type": "Fairy",
+        "power": 90,
+        "energy": 55
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm182.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm182.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/182.png",
+    "backgroundUrl": "/assets/backgrounds/grass_square.png",
+    "cryFreq": 234
+  },
+  {
     "dexNr": 183,
     "id": "MARILL",
     "name": "Marill",
@@ -10850,6 +12456,535 @@
     "cryFreq": 345
   },
   {
+    "dexNr": 186,
+    "id": "POLITOED",
+    "name": "Politoed",
+    "generation": 2,
+    "primaryType": "Water",
+    "secondaryType": null,
+    "stats": {
+      "attack": 174,
+      "defense": 179,
+      "stamina": 207
+    },
+    "minCp": 343,
+    "maxCp": 2449,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "MUD_SHOT_FAST",
+        "name": "Mud Shot",
+        "type": "Ground",
+        "power": 4,
+        "energy": 9
+      },
+      {
+        "id": "BUBBLE_FAST",
+        "name": "Bubble",
+        "type": "Water",
+        "power": 8,
+        "energy": 11
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "HYDRO_PUMP",
+        "name": "Hydro Pump",
+        "type": "Water",
+        "power": 130,
+        "energy": 75
+      },
+      {
+        "id": "BLIZZARD",
+        "name": "Blizzard",
+        "type": "Ice",
+        "power": 140,
+        "energy": 75
+      },
+      {
+        "id": "SURF",
+        "name": "Surf",
+        "type": "Water",
+        "power": 75,
+        "energy": 45
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm186.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm186.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/186.png",
+    "backgroundUrl": "/assets/backgrounds/water_square.png",
+    "cryFreq": 382
+  },
+  {
+    "dexNr": 187,
+    "id": "HOPPIP",
+    "name": "Hoppip",
+    "generation": 2,
+    "primaryType": "Grass",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 67,
+      "defense": 94,
+      "stamina": 111
+    },
+    "minCp": 84,
+    "maxCp": 600,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "BULLET_SEED_FAST",
+        "name": "Bullet Seed",
+        "type": "Grass",
+        "power": 5,
+        "energy": 13
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "GRASS_KNOT",
+        "name": "Grass Knot",
+        "type": "Grass",
+        "power": 90,
+        "energy": 50
+      },
+      {
+        "id": "DAZZLING_GLEAM",
+        "name": "Dazzling Gleam",
+        "type": "Fairy",
+        "power": 90,
+        "energy": 55
+      },
+      {
+        "id": "SEED_BOMB",
+        "name": "Seed Bomb",
+        "type": "Grass",
+        "power": 55,
+        "energy": 40
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "SKIPLOOM",
+        "toDexNr": 188,
+        "candies": 25
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm187.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm187.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/187.png",
+    "backgroundUrl": "/assets/backgrounds/grass_square.png",
+    "cryFreq": 419
+  },
+  {
+    "dexNr": 188,
+    "id": "SKIPLOOM",
+    "name": "Skiploom",
+    "generation": 2,
+    "primaryType": "Grass",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 91,
+      "defense": 120,
+      "stamina": 146
+    },
+    "minCp": 137,
+    "maxCp": 976,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "BULLET_SEED_FAST",
+        "name": "Bullet Seed",
+        "type": "Grass",
+        "power": 5,
+        "energy": 13
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "GRASS_KNOT",
+        "name": "Grass Knot",
+        "type": "Grass",
+        "power": 90,
+        "energy": 50
+      },
+      {
+        "id": "DAZZLING_GLEAM",
+        "name": "Dazzling Gleam",
+        "type": "Fairy",
+        "power": 90,
+        "energy": 55
+      },
+      {
+        "id": "ENERGY_BALL",
+        "name": "Energy Ball",
+        "type": "Grass",
+        "power": 80,
+        "energy": 45
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "JUMPLUFF",
+        "toDexNr": 189,
+        "candies": 100
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm188.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm188.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/188.png",
+    "backgroundUrl": "/assets/backgrounds/grass_square.png",
+    "cryFreq": 456
+  },
+  {
+    "dexNr": 189,
+    "id": "JUMPLUFF",
+    "name": "Jumpluff",
+    "generation": 2,
+    "primaryType": "Grass",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 118,
+      "defense": 183,
+      "stamina": 181
+    },
+    "minCp": 229,
+    "maxCp": 1636,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "INFESTATION_FAST",
+        "name": "Infestation",
+        "type": "Bug",
+        "power": 6,
+        "energy": 12
+      },
+      {
+        "id": "BULLET_SEED_FAST",
+        "name": "Bullet Seed",
+        "type": "Grass",
+        "power": 5,
+        "energy": 13
+      },
+      {
+        "id": "FAIRY_WIND_FAST",
+        "name": "Fairy Wind",
+        "type": "Fairy",
+        "power": 4,
+        "energy": 9
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "ENERGY_BALL",
+        "name": "Energy Ball",
+        "type": "Grass",
+        "power": 80,
+        "energy": 45
+      },
+      {
+        "id": "DAZZLING_GLEAM",
+        "name": "Dazzling Gleam",
+        "type": "Fairy",
+        "power": 90,
+        "energy": 55
+      },
+      {
+        "id": "SOLAR_BEAM",
+        "name": "Solar Beam",
+        "type": "Grass",
+        "power": 150,
+        "energy": 80
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm189.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm189.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/189.png",
+    "backgroundUrl": "/assets/backgrounds/grass_square.png",
+    "cryFreq": 493
+  },
+  {
+    "dexNr": 190,
+    "id": "AIPOM",
+    "name": "Aipom",
+    "generation": 2,
+    "primaryType": "Normal",
+    "secondaryType": null,
+    "stats": {
+      "attack": 136,
+      "defense": 112,
+      "stamina": 146
+    },
+    "minCp": 189,
+    "maxCp": 1348,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "SCRATCH_FAST",
+        "name": "Scratch",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "ASTONISH_FAST",
+        "name": "Astonish",
+        "type": "Ghost",
+        "power": 12,
+        "energy": 10
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "LOW_SWEEP",
+        "name": "Low Sweep",
+        "type": "Fighting",
+        "power": 40,
+        "energy": 40
+      },
+      {
+        "id": "SWIFT",
+        "name": "Swift",
+        "type": "Normal",
+        "power": 55,
+        "energy": 35
+      },
+      {
+        "id": "AERIAL_ACE",
+        "name": "Aerial Ace",
+        "type": "Flying",
+        "power": 60,
+        "energy": 45
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm190.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm190.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/190.png",
+    "backgroundUrl": "/assets/backgrounds/normal_square.png",
+    "cryFreq": 530
+  },
+  {
+    "dexNr": 191,
+    "id": "SUNKERN",
+    "name": "Sunkern",
+    "generation": 2,
+    "primaryType": "Grass",
+    "secondaryType": null,
+    "stats": {
+      "attack": 55,
+      "defense": 55,
+      "stamina": 102
+    },
+    "minCp": 55,
+    "maxCp": 395,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "RAZOR_LEAF_FAST",
+        "name": "Razor Leaf",
+        "type": "Grass",
+        "power": 9,
+        "energy": 6
+      },
+      {
+        "id": "CUT_FAST",
+        "name": "Cut",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "ENERGY_BALL",
+        "name": "Energy Ball",
+        "type": "Grass",
+        "power": 80,
+        "energy": 45
+      },
+      {
+        "id": "GRASS_KNOT",
+        "name": "Grass Knot",
+        "type": "Grass",
+        "power": 90,
+        "energy": 50
+      },
+      {
+        "id": "SEED_BOMB",
+        "name": "Seed Bomb",
+        "type": "Grass",
+        "power": 55,
+        "energy": 40
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "SUNFLORA",
+        "toDexNr": 192,
+        "candies": 50
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm191.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm191.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/191.png",
+    "backgroundUrl": "/assets/backgrounds/grass_square.png",
+    "cryFreq": 567
+  },
+  {
+    "dexNr": 192,
+    "id": "SUNFLORA",
+    "name": "Sunflora",
+    "generation": 2,
+    "primaryType": "Grass",
+    "secondaryType": null,
+    "stats": {
+      "attack": 185,
+      "defense": 135,
+      "stamina": 181
+    },
+    "minCp": 300,
+    "maxCp": 2141,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "RAZOR_LEAF_FAST",
+        "name": "Razor Leaf",
+        "type": "Grass",
+        "power": 9,
+        "energy": 6
+      },
+      {
+        "id": "BULLET_SEED_FAST",
+        "name": "Bullet Seed",
+        "type": "Grass",
+        "power": 5,
+        "energy": 13
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "SOLAR_BEAM",
+        "name": "Solar Beam",
+        "type": "Grass",
+        "power": 150,
+        "energy": 80
+      },
+      {
+        "id": "PETAL_BLIZZARD",
+        "name": "Petal Blizzard",
+        "type": "Grass",
+        "power": 110,
+        "energy": 65
+      },
+      {
+        "id": "SLUDGE_BOMB",
+        "name": "Sludge Bomb",
+        "type": "Poison",
+        "power": 80,
+        "energy": 50
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm192.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm192.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/192.png",
+    "backgroundUrl": "/assets/backgrounds/grass_square.png",
+    "cryFreq": 604
+  },
+  {
+    "dexNr": 193,
+    "id": "YANMA",
+    "name": "Yanma",
+    "generation": 2,
+    "primaryType": "Bug",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 154,
+      "defense": 94,
+      "stamina": 163
+    },
+    "minCp": 206,
+    "maxCp": 1470,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "QUICK_ATTACK_FAST",
+        "name": "Quick Attack",
+        "type": "Normal",
+        "power": 5,
+        "energy": 8
+      },
+      {
+        "id": "WING_ATTACK_FAST",
+        "name": "Wing Attack",
+        "type": "Flying",
+        "power": 5,
+        "energy": 8
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "ANCIENT_POWER",
+        "name": "Ancient Power",
+        "type": "Rock",
+        "power": 60,
+        "energy": 45
+      },
+      {
+        "id": "AERIAL_ACE",
+        "name": "Aerial Ace",
+        "type": "Flying",
+        "power": 60,
+        "energy": 45
+      },
+      {
+        "id": "SILVER_WIND",
+        "name": "Silver Wind",
+        "type": "Bug",
+        "power": 75,
+        "energy": 45
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm193.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm193.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/193.png",
+    "backgroundUrl": "/assets/backgrounds/bug_square.png",
+    "cryFreq": 221
+  },
+  {
     "dexNr": 194,
     "id": "WOOPER",
     "name": "Wooper",
@@ -10905,12 +13040,81 @@
         "energy": 35
       }
     ],
-    "evolutions": [],
+    "evolutions": [
+      {
+        "toId": "QUAGSIRE",
+        "toDexNr": 195,
+        "candies": 50
+      }
+    ],
     "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm194.icon.png",
     "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm194.s.icon.png",
     "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/194.png",
     "backgroundUrl": "/assets/backgrounds/water_square.png",
     "cryFreq": 258
+  },
+  {
+    "dexNr": 195,
+    "id": "QUAGSIRE",
+    "name": "Quagsire",
+    "generation": 2,
+    "primaryType": "Water",
+    "secondaryType": "Ground",
+    "stats": {
+      "attack": 152,
+      "defense": 143,
+      "stamina": 216
+    },
+    "minCp": 279,
+    "maxCp": 1992,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "WATER_GUN_FAST",
+        "name": "Water Gun",
+        "type": "Water",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "MUD_SHOT_FAST",
+        "name": "Mud Shot",
+        "type": "Ground",
+        "power": 4,
+        "energy": 9
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "SLUDGE_BOMB",
+        "name": "Sludge Bomb",
+        "type": "Poison",
+        "power": 80,
+        "energy": 50
+      },
+      {
+        "id": "EARTHQUAKE",
+        "name": "Earthquake",
+        "type": "Ground",
+        "power": 120,
+        "energy": 65
+      },
+      {
+        "id": "STONE_EDGE",
+        "name": "Stone Edge",
+        "type": "Rock",
+        "power": 100,
+        "energy": 55
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm195.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm195.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/195.png",
+    "backgroundUrl": "/assets/backgrounds/water_square.png",
+    "cryFreq": 295
   },
   {
     "dexNr": 196,
@@ -11228,6 +13432,48 @@
     "cryFreq": 480
   },
   {
+    "dexNr": 201,
+    "id": "UNOWN",
+    "name": "Unown",
+    "generation": 2,
+    "primaryType": "Psychic",
+    "secondaryType": null,
+    "stats": {
+      "attack": 136,
+      "defense": 91,
+      "stamina": 134
+    },
+    "minCp": 166,
+    "maxCp": 1185,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "HIDDEN_POWER_FAST",
+        "name": "Hidden Power",
+        "type": "Normal",
+        "power": 9,
+        "energy": 8
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "STRUGGLE",
+        "name": "Struggle",
+        "type": "Normal",
+        "power": 35,
+        "energy": 100
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/201.png",
+    "shinyUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/201.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/201.png",
+    "backgroundUrl": "/assets/backgrounds/psychic_square.png",
+    "cryFreq": 517
+  },
+  {
     "dexNr": 202,
     "id": "WOBBUFFET",
     "name": "Wobbuffet",
@@ -11282,6 +13528,348 @@
     "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/202.png",
     "backgroundUrl": "/assets/backgrounds/psychic_square.png",
     "cryFreq": 554
+  },
+  {
+    "dexNr": 203,
+    "id": "GIRAFARIG",
+    "name": "Girafarig",
+    "generation": 2,
+    "primaryType": "Normal",
+    "secondaryType": "Psychic",
+    "stats": {
+      "attack": 182,
+      "defense": 133,
+      "stamina": 172
+    },
+    "minCp": 286,
+    "maxCp": 2046,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "CONFUSION_FAST",
+        "name": "Confusion",
+        "type": "Psychic",
+        "power": 16,
+        "energy": 14
+      },
+      {
+        "id": "DOUBLE_KICK_FAST",
+        "name": "Double Kick",
+        "type": "Fighting",
+        "power": 8,
+        "energy": 12
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "PSYCHIC",
+        "name": "Psychic",
+        "type": "Psychic",
+        "power": 75,
+        "energy": 55
+      },
+      {
+        "id": "THUNDERBOLT",
+        "name": "Thunderbolt",
+        "type": "Electric",
+        "power": 90,
+        "energy": 55
+      },
+      {
+        "id": "MIRROR_COAT",
+        "name": "Mirror Coat",
+        "type": "Psychic",
+        "power": 60,
+        "energy": 55
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm203.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm203.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/203.png",
+    "backgroundUrl": "/assets/backgrounds/normal_square.png",
+    "cryFreq": 591
+  },
+  {
+    "dexNr": 204,
+    "id": "PINECO",
+    "name": "Pineco",
+    "generation": 2,
+    "primaryType": "Bug",
+    "secondaryType": null,
+    "stats": {
+      "attack": 108,
+      "defense": 122,
+      "stamina": 137
+    },
+    "minCp": 155,
+    "maxCp": 1108,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "BUG_BITE_FAST",
+        "name": "Bug Bite",
+        "type": "Bug",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "GYRO_BALL",
+        "name": "Gyro Ball",
+        "type": "Steel",
+        "power": 80,
+        "energy": 50
+      },
+      {
+        "id": "ROCK_TOMB",
+        "name": "Rock Tomb",
+        "type": "Rock",
+        "power": 75,
+        "energy": 50
+      },
+      {
+        "id": "SAND_TOMB",
+        "name": "Sand Tomb",
+        "type": "Ground",
+        "power": 40,
+        "energy": 40
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "FORRETRESS",
+        "toDexNr": 205,
+        "candies": 50
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm204.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm204.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/204.png",
+    "backgroundUrl": "/assets/backgrounds/bug_square.png",
+    "cryFreq": 628
+  },
+  {
+    "dexNr": 205,
+    "id": "FORRETRESS",
+    "name": "Forretress",
+    "generation": 2,
+    "primaryType": "Bug",
+    "secondaryType": "Steel",
+    "stats": {
+      "attack": 161,
+      "defense": 205,
+      "stamina": 181
+    },
+    "minCp": 319,
+    "maxCp": 2282,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "BUG_BITE_FAST",
+        "name": "Bug Bite",
+        "type": "Bug",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "STRUGGLE_BUG_FAST",
+        "name": "Struggle Bug",
+        "type": "Bug",
+        "power": 9,
+        "energy": 8
+      },
+      {
+        "id": "VOLT_SWITCH_FAST",
+        "name": "Volt Switch",
+        "type": "Electric",
+        "power": 14,
+        "energy": 16
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "HEAVY_SLAM",
+        "name": "Heavy Slam",
+        "type": "Steel",
+        "power": 70,
+        "energy": 50
+      },
+      {
+        "id": "EARTHQUAKE",
+        "name": "Earthquake",
+        "type": "Ground",
+        "power": 120,
+        "energy": 65
+      },
+      {
+        "id": "ROCK_TOMB",
+        "name": "Rock Tomb",
+        "type": "Rock",
+        "power": 75,
+        "energy": 50
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm205.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm205.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/205.png",
+    "backgroundUrl": "/assets/backgrounds/bug_square.png",
+    "cryFreq": 245
+  },
+  {
+    "dexNr": 206,
+    "id": "DUNSPARCE",
+    "name": "Dunsparce",
+    "generation": 2,
+    "primaryType": "Normal",
+    "secondaryType": null,
+    "stats": {
+      "attack": 131,
+      "defense": 128,
+      "stamina": 225
+    },
+    "minCp": 236,
+    "maxCp": 1689,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "BITE_FAST",
+        "name": "Bite",
+        "type": "Dark",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "ASTONISH_FAST",
+        "name": "Astonish",
+        "type": "Ghost",
+        "power": 12,
+        "energy": 10
+      },
+      {
+        "id": "ROLLOUT_FAST",
+        "name": "Rollout",
+        "type": "Rock",
+        "power": 7,
+        "energy": 13
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "DIG",
+        "name": "Dig",
+        "type": "Ground",
+        "power": 70,
+        "energy": 50
+      },
+      {
+        "id": "ROCK_SLIDE",
+        "name": "Rock Slide",
+        "type": "Rock",
+        "power": 75,
+        "energy": 45
+      },
+      {
+        "id": "DRILL_RUN",
+        "name": "Drill Run",
+        "type": "Ground",
+        "power": 70,
+        "energy": 40
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm206.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm206.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/206.png",
+    "backgroundUrl": "/assets/backgrounds/normal_square.png",
+    "cryFreq": 282
+  },
+  {
+    "dexNr": 207,
+    "id": "GLIGAR",
+    "name": "Gligar",
+    "generation": 2,
+    "primaryType": "Ground",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 143,
+      "defense": 184,
+      "stamina": 163
+    },
+    "minCp": 260,
+    "maxCp": 1857,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "FURY_CUTTER_FAST",
+        "name": "Fury Cutter",
+        "type": "Bug",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "WING_ATTACK_FAST",
+        "name": "Wing Attack",
+        "type": "Flying",
+        "power": 5,
+        "energy": 8
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "DIG",
+        "name": "Dig",
+        "type": "Ground",
+        "power": 70,
+        "energy": 50
+      },
+      {
+        "id": "AERIAL_ACE",
+        "name": "Aerial Ace",
+        "type": "Flying",
+        "power": 60,
+        "energy": 45
+      },
+      {
+        "id": "NIGHT_SLASH",
+        "name": "Night Slash",
+        "type": "Dark",
+        "power": 50,
+        "energy": 35
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm207.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm207.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/207.png",
+    "backgroundUrl": "/assets/backgrounds/ground_square.png",
+    "cryFreq": 319
   },
   {
     "dexNr": 208,
@@ -11354,6 +13942,208 @@
     "cryFreq": 356
   },
   {
+    "dexNr": 209,
+    "id": "SNUBBULL",
+    "name": "Snubbull",
+    "generation": 2,
+    "primaryType": "Fairy",
+    "secondaryType": null,
+    "stats": {
+      "attack": 137,
+      "defense": 85,
+      "stamina": 155
+    },
+    "minCp": 173,
+    "maxCp": 1237,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "BITE_FAST",
+        "name": "Bite",
+        "type": "Dark",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "CRUNCH",
+        "name": "Crunch",
+        "type": "Dark",
+        "power": 70,
+        "energy": 45
+      },
+      {
+        "id": "DAZZLING_GLEAM",
+        "name": "Dazzling Gleam",
+        "type": "Fairy",
+        "power": 90,
+        "energy": 55
+      },
+      {
+        "id": "BRICK_BREAK",
+        "name": "Brick Break",
+        "type": "Fighting",
+        "power": 50,
+        "energy": 40
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "GRANBULL",
+        "toDexNr": 210,
+        "candies": 50
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm209.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm209.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/209.png",
+    "backgroundUrl": "/assets/backgrounds/fairy_square.png",
+    "cryFreq": 393
+  },
+  {
+    "dexNr": 210,
+    "id": "GRANBULL",
+    "name": "Granbull",
+    "generation": 2,
+    "primaryType": "Fairy",
+    "secondaryType": null,
+    "stats": {
+      "attack": 212,
+      "defense": 131,
+      "stamina": 207
+    },
+    "minCp": 357,
+    "maxCp": 2552,
+    "tierGrade": "B+",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "BITE_FAST",
+        "name": "Bite",
+        "type": "Dark",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "SNARL_FAST",
+        "name": "Snarl",
+        "type": "Dark",
+        "power": 5,
+        "energy": 13
+      },
+      {
+        "id": "CHARM_FAST",
+        "name": "Charm",
+        "type": "Fairy",
+        "power": 12,
+        "energy": 8
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "CRUNCH",
+        "name": "Crunch",
+        "type": "Dark",
+        "power": 70,
+        "energy": 45
+      },
+      {
+        "id": "PLAY_ROUGH",
+        "name": "Play Rough",
+        "type": "Fairy",
+        "power": 90,
+        "energy": 60
+      },
+      {
+        "id": "CLOSE_COMBAT",
+        "name": "Close Combat",
+        "type": "Fighting",
+        "power": 100,
+        "energy": 45
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm210.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm210.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/210.png",
+    "backgroundUrl": "/assets/backgrounds/fairy_square.png",
+    "cryFreq": 430
+  },
+  {
+    "dexNr": 211,
+    "id": "QWILFISH",
+    "name": "Qwilfish",
+    "generation": 2,
+    "primaryType": "Water",
+    "secondaryType": "Poison",
+    "stats": {
+      "attack": 184,
+      "defense": 138,
+      "stamina": 163
+    },
+    "minCp": 287,
+    "maxCp": 2051,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "POISON_STING_FAST",
+        "name": "Poison Sting",
+        "type": "Poison",
+        "power": 4,
+        "energy": 9
+      },
+      {
+        "id": "WATER_GUN_FAST",
+        "name": "Water Gun",
+        "type": "Water",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "AQUA_TAIL",
+        "name": "Aqua Tail",
+        "type": "Water",
+        "power": 55,
+        "energy": 35
+      },
+      {
+        "id": "ICE_BEAM",
+        "name": "Ice Beam",
+        "type": "Ice",
+        "power": 90,
+        "energy": 55
+      },
+      {
+        "id": "SLUDGE_WAVE",
+        "name": "Sludge Wave",
+        "type": "Poison",
+        "power": 110,
+        "energy": 65
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm211.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm211.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/211.png",
+    "backgroundUrl": "/assets/backgrounds/water_square.png",
+    "cryFreq": 467
+  },
+  {
     "dexNr": 212,
     "id": "SCIZOR",
     "name": "Scizor",
@@ -11415,6 +14205,69 @@
     "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/212.png",
     "backgroundUrl": "/assets/backgrounds/bug_square.png",
     "cryFreq": 504
+  },
+  {
+    "dexNr": 213,
+    "id": "SHUCKLE",
+    "name": "Shuckle",
+    "generation": 2,
+    "primaryType": "Bug",
+    "secondaryType": "Rock",
+    "stats": {
+      "attack": 17,
+      "defense": 396,
+      "stamina": 85
+    },
+    "minCp": 57,
+    "maxCp": 405,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "STRUGGLE_BUG_FAST",
+        "name": "Struggle Bug",
+        "type": "Bug",
+        "power": 9,
+        "energy": 8
+      },
+      {
+        "id": "ROCK_THROW_FAST",
+        "name": "Rock Throw",
+        "type": "Rock",
+        "power": 8,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "ROCK_BLAST",
+        "name": "Rock Blast",
+        "type": "Rock",
+        "power": 50,
+        "energy": 40
+      },
+      {
+        "id": "STONE_EDGE",
+        "name": "Stone Edge",
+        "type": "Rock",
+        "power": 100,
+        "energy": 55
+      },
+      {
+        "id": "GYRO_BALL",
+        "name": "Gyro Ball",
+        "type": "Steel",
+        "power": 80,
+        "energy": 50
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm213.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm213.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/213.png",
+    "backgroundUrl": "/assets/backgrounds/bug_square.png",
+    "cryFreq": 541
   },
   {
     "dexNr": 214,
@@ -11689,6 +14542,668 @@
     "cryFreq": 269
   },
   {
+    "dexNr": 218,
+    "id": "SLUGMA",
+    "name": "Slugma",
+    "generation": 2,
+    "primaryType": "Fire",
+    "secondaryType": null,
+    "stats": {
+      "attack": 118,
+      "defense": 71,
+      "stamina": 120
+    },
+    "minCp": 125,
+    "maxCp": 895,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "EMBER_FAST",
+        "name": "Ember",
+        "type": "Fire",
+        "power": 4,
+        "energy": 9
+      },
+      {
+        "id": "ROCK_THROW_FAST",
+        "name": "Rock Throw",
+        "type": "Rock",
+        "power": 8,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "FLAME_BURST",
+        "name": "Flame Burst",
+        "type": "Fire",
+        "power": 70,
+        "energy": 55
+      },
+      {
+        "id": "FLAME_CHARGE",
+        "name": "Flame Charge",
+        "type": "Fire",
+        "power": 65,
+        "energy": 50
+      },
+      {
+        "id": "ROCK_SLIDE",
+        "name": "Rock Slide",
+        "type": "Rock",
+        "power": 75,
+        "energy": 45
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "MAGCARGO",
+        "toDexNr": 219,
+        "candies": 50
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm218.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm218.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/218.png",
+    "backgroundUrl": "/assets/backgrounds/fire_square.png",
+    "cryFreq": 306
+  },
+  {
+    "dexNr": 219,
+    "id": "MAGCARGO",
+    "name": "Magcargo",
+    "generation": 2,
+    "primaryType": "Fire",
+    "secondaryType": "Rock",
+    "stats": {
+      "attack": 139,
+      "defense": 191,
+      "stamina": 137
+    },
+    "minCp": 238,
+    "maxCp": 1702,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "EMBER_FAST",
+        "name": "Ember",
+        "type": "Fire",
+        "power": 4,
+        "energy": 9
+      },
+      {
+        "id": "ROCK_THROW_FAST",
+        "name": "Rock Throw",
+        "type": "Rock",
+        "power": 8,
+        "energy": 6
+      },
+      {
+        "id": "INCINERATE_FAST",
+        "name": "Incinerate",
+        "type": "Fire",
+        "power": 20,
+        "energy": 20
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "HEAT_WAVE",
+        "name": "Heat Wave",
+        "type": "Fire",
+        "power": 75,
+        "energy": 45
+      },
+      {
+        "id": "OVERHEAT",
+        "name": "Overheat",
+        "type": "Fire",
+        "power": 130,
+        "energy": 55
+      },
+      {
+        "id": "STONE_EDGE",
+        "name": "Stone Edge",
+        "type": "Rock",
+        "power": 100,
+        "energy": 55
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm219.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm219.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/219.png",
+    "backgroundUrl": "/assets/backgrounds/fire_square.png",
+    "cryFreq": 343
+  },
+  {
+    "dexNr": 220,
+    "id": "SWINUB",
+    "name": "Swinub",
+    "generation": 2,
+    "primaryType": "Ice",
+    "secondaryType": "Ground",
+    "stats": {
+      "attack": 90,
+      "defense": 69,
+      "stamina": 137
+    },
+    "minCp": 104,
+    "maxCp": 741,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "POWDER_SNOW_FAST",
+        "name": "Powder Snow",
+        "type": "Ice",
+        "power": 6,
+        "energy": 8
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "ICY_WIND",
+        "name": "Icy Wind",
+        "type": "Ice",
+        "power": 60,
+        "energy": 45
+      },
+      {
+        "id": "BODY_SLAM",
+        "name": "Body Slam",
+        "type": "Normal",
+        "power": 55,
+        "energy": 35
+      },
+      {
+        "id": "ROCK_SLIDE",
+        "name": "Rock Slide",
+        "type": "Rock",
+        "power": 75,
+        "energy": 45
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "PILOSWINE",
+        "toDexNr": 221,
+        "candies": 25
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm220.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm220.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/220.png",
+    "backgroundUrl": "/assets/backgrounds/ice_square.png",
+    "cryFreq": 380
+  },
+  {
+    "dexNr": 221,
+    "id": "PILOSWINE",
+    "name": "Piloswine",
+    "generation": 2,
+    "primaryType": "Ice",
+    "secondaryType": "Ground",
+    "stats": {
+      "attack": 181,
+      "defense": 138,
+      "stamina": 225
+    },
+    "minCp": 328,
+    "maxCp": 2345,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "ICE_SHARD_FAST",
+        "name": "Ice Shard",
+        "type": "Ice",
+        "power": 9,
+        "energy": 10
+      },
+      {
+        "id": "POWDER_SNOW_FAST",
+        "name": "Powder Snow",
+        "type": "Ice",
+        "power": 6,
+        "energy": 8
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "AVALANCHE",
+        "name": "Avalanche",
+        "type": "Ice",
+        "power": 90,
+        "energy": 45
+      },
+      {
+        "id": "BULLDOZE",
+        "name": "Bulldoze",
+        "type": "Ground",
+        "power": 45,
+        "energy": 45
+      },
+      {
+        "id": "STONE_EDGE",
+        "name": "Stone Edge",
+        "type": "Rock",
+        "power": 100,
+        "energy": 55
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm221.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm221.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/221.png",
+    "backgroundUrl": "/assets/backgrounds/ice_square.png",
+    "cryFreq": 417
+  },
+  {
+    "dexNr": 222,
+    "id": "CORSOLA",
+    "name": "Corsola",
+    "generation": 2,
+    "primaryType": "Water",
+    "secondaryType": "Rock",
+    "stats": {
+      "attack": 118,
+      "defense": 156,
+      "stamina": 146
+    },
+    "minCp": 193,
+    "maxCp": 1378,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "BUBBLE_FAST",
+        "name": "Bubble",
+        "type": "Water",
+        "power": 8,
+        "energy": 11
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "ROCK_BLAST",
+        "name": "Rock Blast",
+        "type": "Rock",
+        "power": 50,
+        "energy": 40
+      },
+      {
+        "id": "POWER_GEM",
+        "name": "Power Gem",
+        "type": "Rock",
+        "power": 85,
+        "energy": 50
+      },
+      {
+        "id": "BUBBLE_BEAM",
+        "name": "Bubble Beam",
+        "type": "Water",
+        "power": 35,
+        "energy": 40
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm222.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm222.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/222.png",
+    "backgroundUrl": "/assets/backgrounds/water_square.png",
+    "cryFreq": 454
+  },
+  {
+    "dexNr": 223,
+    "id": "REMORAID",
+    "name": "Remoraid",
+    "generation": 2,
+    "primaryType": "Water",
+    "secondaryType": null,
+    "stats": {
+      "attack": 127,
+      "defense": 69,
+      "stamina": 111
+    },
+    "minCp": 128,
+    "maxCp": 912,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "WATER_GUN_FAST",
+        "name": "Water Gun",
+        "type": "Water",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "MUD_SHOT_FAST",
+        "name": "Mud Shot",
+        "type": "Ground",
+        "power": 4,
+        "energy": 9
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "AURORA_BEAM",
+        "name": "Aurora Beam",
+        "type": "Ice",
+        "power": 80,
+        "energy": 60
+      },
+      {
+        "id": "WATER_PULSE",
+        "name": "Water Pulse",
+        "type": "Water",
+        "power": 80,
+        "energy": 50
+      },
+      {
+        "id": "ROCK_BLAST",
+        "name": "Rock Blast",
+        "type": "Rock",
+        "power": 50,
+        "energy": 40
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "OCTILLERY",
+        "toDexNr": 224,
+        "candies": 50
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm223.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm223.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/223.png",
+    "backgroundUrl": "/assets/backgrounds/water_square.png",
+    "cryFreq": 491
+  },
+  {
+    "dexNr": 224,
+    "id": "OCTILLERY",
+    "name": "Octillery",
+    "generation": 2,
+    "primaryType": "Water",
+    "secondaryType": null,
+    "stats": {
+      "attack": 197,
+      "defense": 141,
+      "stamina": 181
+    },
+    "minCp": 324,
+    "maxCp": 2315,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "WATER_GUN_FAST",
+        "name": "Water Gun",
+        "type": "Water",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "MUD_SHOT_FAST",
+        "name": "Mud Shot",
+        "type": "Ground",
+        "power": 4,
+        "energy": 9
+      },
+      {
+        "id": "LOCK_ON_FAST",
+        "name": "Lock-On",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "GUNK_SHOT",
+        "name": "Gunk Shot",
+        "type": "Poison",
+        "power": 130,
+        "energy": 75
+      },
+      {
+        "id": "WATER_PULSE",
+        "name": "Water Pulse",
+        "type": "Water",
+        "power": 80,
+        "energy": 50
+      },
+      {
+        "id": "AURORA_BEAM",
+        "name": "Aurora Beam",
+        "type": "Ice",
+        "power": 80,
+        "energy": 60
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm224.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm224.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/224.png",
+    "backgroundUrl": "/assets/backgrounds/water_square.png",
+    "cryFreq": 528
+  },
+  {
+    "dexNr": 225,
+    "id": "DELIBIRD",
+    "name": "Delibird",
+    "generation": 2,
+    "primaryType": "Ice",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 128,
+      "defense": 90,
+      "stamina": 128
+    },
+    "minCp": 153,
+    "maxCp": 1094,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "PRESENT_FAST",
+        "name": "Present",
+        "type": "Normal",
+        "power": 4,
+        "energy": 12
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "ICE_PUNCH",
+        "name": "Ice Punch",
+        "type": "Ice",
+        "power": 60,
+        "energy": 40
+      },
+      {
+        "id": "ICY_WIND",
+        "name": "Icy Wind",
+        "type": "Ice",
+        "power": 60,
+        "energy": 45
+      },
+      {
+        "id": "AERIAL_ACE",
+        "name": "Aerial Ace",
+        "type": "Flying",
+        "power": 60,
+        "energy": 45
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm225.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm225.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/225.png",
+    "backgroundUrl": "/assets/backgrounds/ice_square.png",
+    "cryFreq": 565
+  },
+  {
+    "dexNr": 226,
+    "id": "MANTINE",
+    "name": "Mantine",
+    "generation": 2,
+    "primaryType": "Water",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 148,
+      "defense": 226,
+      "stamina": 163
+    },
+    "minCp": 295,
+    "maxCp": 2108,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "BUBBLE_FAST",
+        "name": "Bubble",
+        "type": "Water",
+        "power": 8,
+        "energy": 11
+      },
+      {
+        "id": "WING_ATTACK_FAST",
+        "name": "Wing Attack",
+        "type": "Flying",
+        "power": 5,
+        "energy": 8
+      },
+      {
+        "id": "BULLET_SEED_FAST",
+        "name": "Bullet Seed",
+        "type": "Grass",
+        "power": 5,
+        "energy": 13
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "WATER_PULSE",
+        "name": "Water Pulse",
+        "type": "Water",
+        "power": 80,
+        "energy": 50
+      },
+      {
+        "id": "ICE_BEAM",
+        "name": "Ice Beam",
+        "type": "Ice",
+        "power": 90,
+        "energy": 55
+      },
+      {
+        "id": "AERIAL_ACE",
+        "name": "Aerial Ace",
+        "type": "Flying",
+        "power": 60,
+        "energy": 45
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm226.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm226.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/226.png",
+    "backgroundUrl": "/assets/backgrounds/water_square.png",
+    "cryFreq": 602
+  },
+  {
+    "dexNr": 227,
+    "id": "SKARMORY",
+    "name": "Skarmory",
+    "generation": 2,
+    "primaryType": "Steel",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 148,
+      "defense": 226,
+      "stamina": 163
+    },
+    "minCp": 295,
+    "maxCp": 2108,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "STEEL_WING_FAST",
+        "name": "Steel Wing",
+        "type": "Steel",
+        "power": 7,
+        "energy": 6
+      },
+      {
+        "id": "AIR_SLASH_FAST",
+        "name": "Air Slash",
+        "type": "Flying",
+        "power": 9,
+        "energy": 9
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "BRAVE_BIRD",
+        "name": "Brave Bird",
+        "type": "Flying",
+        "power": 130,
+        "energy": 55
+      },
+      {
+        "id": "SKY_ATTACK",
+        "name": "Sky Attack",
+        "type": "Flying",
+        "power": 75,
+        "energy": 50
+      },
+      {
+        "id": "FLASH_CANNON",
+        "name": "Flash Cannon",
+        "type": "Steel",
+        "power": 110,
+        "energy": 65
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm227.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm227.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/227.png",
+    "backgroundUrl": "/assets/backgrounds/steel_square.png",
+    "cryFreq": 639
+  },
+  {
     "dexNr": 228,
     "id": "HOUNDOUR",
     "name": "Houndour",
@@ -11884,6 +15399,739 @@
     "cryFreq": 330
   },
   {
+    "dexNr": 231,
+    "id": "PHANPY",
+    "name": "Phanpy",
+    "generation": 2,
+    "primaryType": "Ground",
+    "secondaryType": null,
+    "stats": {
+      "attack": 107,
+      "defense": 98,
+      "stamina": 207
+    },
+    "minCp": 169,
+    "maxCp": 1206,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "ROCK_SMASH_FAST",
+        "name": "Rock Smash",
+        "type": "Fighting",
+        "power": 9,
+        "energy": 7
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "BULLDOZE",
+        "name": "Bulldoze",
+        "type": "Ground",
+        "power": 45,
+        "energy": 45
+      },
+      {
+        "id": "ROCK_SLIDE",
+        "name": "Rock Slide",
+        "type": "Rock",
+        "power": 75,
+        "energy": 45
+      },
+      {
+        "id": "BODY_SLAM",
+        "name": "Body Slam",
+        "type": "Normal",
+        "power": 55,
+        "energy": 35
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "DONPHAN",
+        "toDexNr": 232,
+        "candies": 50
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm231.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm231.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/231.png",
+    "backgroundUrl": "/assets/backgrounds/ground_square.png",
+    "cryFreq": 367
+  },
+  {
+    "dexNr": 232,
+    "id": "DONPHAN",
+    "name": "Donphan",
+    "generation": 2,
+    "primaryType": "Ground",
+    "secondaryType": null,
+    "stats": {
+      "attack": 214,
+      "defense": 185,
+      "stamina": 207
+    },
+    "minCp": 422,
+    "maxCp": 3013,
+    "tierGrade": "A",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "COUNTER_FAST",
+        "name": "Counter",
+        "type": "Fighting",
+        "power": 8,
+        "energy": 6
+      },
+      {
+        "id": "MUD_SLAP_FAST",
+        "name": "Mud-Slap",
+        "type": "Ground",
+        "power": 11,
+        "energy": 10
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "EARTHQUAKE",
+        "name": "Earthquake",
+        "type": "Ground",
+        "power": 120,
+        "energy": 65
+      },
+      {
+        "id": "HEAVY_SLAM",
+        "name": "Heavy Slam",
+        "type": "Steel",
+        "power": 70,
+        "energy": 50
+      },
+      {
+        "id": "PLAY_ROUGH",
+        "name": "Play Rough",
+        "type": "Fairy",
+        "power": 90,
+        "energy": 60
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm232.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm232.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/232.png",
+    "backgroundUrl": "/assets/backgrounds/ground_square.png",
+    "cryFreq": 404
+  },
+  {
+    "dexNr": 233,
+    "id": "PORYGON2",
+    "name": "Porygon2",
+    "generation": 2,
+    "primaryType": "Normal",
+    "secondaryType": null,
+    "stats": {
+      "attack": 198,
+      "defense": 180,
+      "stamina": 198
+    },
+    "minCp": 380,
+    "maxCp": 2711,
+    "tierGrade": "A",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "HIDDEN_POWER_FAST",
+        "name": "Hidden Power",
+        "type": "Normal",
+        "power": 9,
+        "energy": 8
+      },
+      {
+        "id": "CHARGE_BEAM_FAST",
+        "name": "Charge Beam",
+        "type": "Electric",
+        "power": 5,
+        "energy": 11
+      },
+      {
+        "id": "LOCK_ON_FAST",
+        "name": "Lock-On",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "SOLAR_BEAM",
+        "name": "Solar Beam",
+        "type": "Grass",
+        "power": 150,
+        "energy": 80
+      },
+      {
+        "id": "HYPER_BEAM",
+        "name": "Hyper Beam",
+        "type": "Normal",
+        "power": 150,
+        "energy": 80
+      },
+      {
+        "id": "ZAP_CANNON",
+        "name": "Zap Cannon",
+        "type": "Electric",
+        "power": 150,
+        "energy": 80
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm233.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm233.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/233.png",
+    "backgroundUrl": "/assets/backgrounds/normal_square.png",
+    "cryFreq": 441
+  },
+  {
+    "dexNr": 234,
+    "id": "STANTLER",
+    "name": "Stantler",
+    "generation": 2,
+    "primaryType": "Normal",
+    "secondaryType": null,
+    "stats": {
+      "attack": 192,
+      "defense": 131,
+      "stamina": 177
+    },
+    "minCp": 303,
+    "maxCp": 2164,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "ZEN_HEADBUTT_FAST",
+        "name": "Zen Headbutt",
+        "type": "Psychic",
+        "power": 8,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "STOMP",
+        "name": "Stomp",
+        "type": "Normal",
+        "power": 55,
+        "energy": 40
+      },
+      {
+        "id": "WILD_CHARGE",
+        "name": "Wild Charge",
+        "type": "Electric",
+        "power": 100,
+        "energy": 45
+      },
+      {
+        "id": "MEGAHORN",
+        "name": "Megahorn",
+        "type": "Bug",
+        "power": 110,
+        "energy": 55
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm234.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm234.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/234.png",
+    "backgroundUrl": "/assets/backgrounds/normal_square.png",
+    "cryFreq": 478
+  },
+  {
+    "dexNr": 235,
+    "id": "SMEARGLE",
+    "name": "Smeargle",
+    "generation": 2,
+    "primaryType": "Normal",
+    "secondaryType": null,
+    "stats": {
+      "attack": 40,
+      "defense": 83,
+      "stamina": 146
+    },
+    "minCp": 60,
+    "maxCp": 431,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 6,
+        "energy": 8
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "STRUGGLE",
+        "name": "Struggle",
+        "type": "Normal",
+        "power": 50,
+        "energy": 40
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm235.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm235.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/235.png",
+    "backgroundUrl": "/assets/backgrounds/normal_square.png",
+    "cryFreq": 515
+  },
+  {
+    "dexNr": 236,
+    "id": "TYROGUE",
+    "name": "Tyrogue",
+    "generation": 2,
+    "primaryType": "Fighting",
+    "secondaryType": null,
+    "stats": {
+      "attack": 64,
+      "defense": 64,
+      "stamina": 111
+    },
+    "minCp": 69,
+    "maxCp": 492,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "ROCK_SMASH_FAST",
+        "name": "Rock Smash",
+        "type": "Fighting",
+        "power": 9,
+        "energy": 7
+      },
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "BRICK_BREAK",
+        "name": "Brick Break",
+        "type": "Fighting",
+        "power": 50,
+        "energy": 40
+      },
+      {
+        "id": "ROCK_SLIDE",
+        "name": "Rock Slide",
+        "type": "Rock",
+        "power": 75,
+        "energy": 45
+      },
+      {
+        "id": "LOW_SWEEP",
+        "name": "Low Sweep",
+        "type": "Fighting",
+        "power": 40,
+        "energy": 40
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "HITMONLEE",
+        "toDexNr": 106,
+        "candies": 25
+      },
+      {
+        "toId": "HITMONCHAN",
+        "toDexNr": 107,
+        "candies": 25
+      },
+      {
+        "toId": "HITMONTOP",
+        "toDexNr": 237,
+        "candies": 25
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm236.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm236.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/236.png",
+    "backgroundUrl": "/assets/backgrounds/fighting_square.png",
+    "cryFreq": 552
+  },
+  {
+    "dexNr": 237,
+    "id": "HITMONTOP",
+    "name": "Hitmontop",
+    "generation": 2,
+    "primaryType": "Fighting",
+    "secondaryType": null,
+    "stats": {
+      "attack": 173,
+      "defense": 207,
+      "stamina": 137
+    },
+    "minCp": 302,
+    "maxCp": 2156,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "ROCK_SMASH_FAST",
+        "name": "Rock Smash",
+        "type": "Fighting",
+        "power": 9,
+        "energy": 7
+      },
+      {
+        "id": "COUNTER_FAST",
+        "name": "Counter",
+        "type": "Fighting",
+        "power": 8,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "CLOSE_COMBAT",
+        "name": "Close Combat",
+        "type": "Fighting",
+        "power": 100,
+        "energy": 45
+      },
+      {
+        "id": "GYRO_BALL",
+        "name": "Gyro Ball",
+        "type": "Steel",
+        "power": 80,
+        "energy": 50
+      },
+      {
+        "id": "STONE_EDGE",
+        "name": "Stone Edge",
+        "type": "Rock",
+        "power": 100,
+        "energy": 55
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm237.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm237.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/237.png",
+    "backgroundUrl": "/assets/backgrounds/fighting_square.png",
+    "cryFreq": 589
+  },
+  {
+    "dexNr": 238,
+    "id": "SMOOCHUM",
+    "name": "Smoochum",
+    "generation": 2,
+    "primaryType": "Ice",
+    "secondaryType": "Psychic",
+    "stats": {
+      "attack": 153,
+      "defense": 91,
+      "stamina": 128
+    },
+    "minCp": 181,
+    "maxCp": 1291,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "POWDER_SNOW_FAST",
+        "name": "Powder Snow",
+        "type": "Ice",
+        "power": 6,
+        "energy": 8
+      },
+      {
+        "id": "POUND_FAST",
+        "name": "Pound",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "ICE_BEAM",
+        "name": "Ice Beam",
+        "type": "Ice",
+        "power": 90,
+        "energy": 55
+      },
+      {
+        "id": "ICE_PUNCH",
+        "name": "Ice Punch",
+        "type": "Ice",
+        "power": 60,
+        "energy": 40
+      },
+      {
+        "id": "PSYSHOCK",
+        "name": "Psyshock",
+        "type": "Psychic",
+        "power": 70,
+        "energy": 40
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "JYNX",
+        "toDexNr": 124,
+        "candies": 25
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm238.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm238.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/238.png",
+    "backgroundUrl": "/assets/backgrounds/ice_square.png",
+    "cryFreq": 626
+  },
+  {
+    "dexNr": 239,
+    "id": "ELEKID",
+    "name": "Elekid",
+    "generation": 2,
+    "primaryType": "Electric",
+    "secondaryType": null,
+    "stats": {
+      "attack": 135,
+      "defense": 101,
+      "stamina": 128
+    },
+    "minCp": 169,
+    "maxCp": 1206,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "THUNDER_SHOCK_FAST",
+        "name": "Thunder Shock",
+        "type": "Electric",
+        "power": 4,
+        "energy": 9
+      },
+      {
+        "id": "LOW_KICK_FAST",
+        "name": "Low Kick",
+        "type": "Fighting",
+        "power": 5,
+        "energy": 8
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "THUNDER_PUNCH",
+        "name": "Thunder Punch",
+        "type": "Electric",
+        "power": 60,
+        "energy": 40
+      },
+      {
+        "id": "BRICK_BREAK",
+        "name": "Brick Break",
+        "type": "Fighting",
+        "power": 50,
+        "energy": 40
+      },
+      {
+        "id": "DISCHARGE",
+        "name": "Discharge",
+        "type": "Electric",
+        "power": 55,
+        "energy": 40
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "ELECTABUZZ",
+        "toDexNr": 125,
+        "candies": 25
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm239.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm239.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/239.png",
+    "backgroundUrl": "/assets/backgrounds/lightning_square.png",
+    "cryFreq": 243
+  },
+  {
+    "dexNr": 240,
+    "id": "MAGBY",
+    "name": "Magby",
+    "generation": 2,
+    "primaryType": "Fire",
+    "secondaryType": null,
+    "stats": {
+      "attack": 151,
+      "defense": 99,
+      "stamina": 128
+    },
+    "minCp": 185,
+    "maxCp": 1323,
+    "tierGrade": "C",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "EMBER_FAST",
+        "name": "Ember",
+        "type": "Fire",
+        "power": 4,
+        "energy": 9
+      },
+      {
+        "id": "KARATE_CHOP_FAST",
+        "name": "Karate Chop",
+        "type": "Fighting",
+        "power": 5,
+        "energy": 9
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "BRICK_BREAK",
+        "name": "Brick Break",
+        "type": "Fighting",
+        "power": 50,
+        "energy": 40
+      },
+      {
+        "id": "FIRE_PUNCH",
+        "name": "Fire Punch",
+        "type": "Fire",
+        "power": 60,
+        "energy": 40
+      },
+      {
+        "id": "FLAME_BURST",
+        "name": "Flame Burst",
+        "type": "Fire",
+        "power": 70,
+        "energy": 55
+      }
+    ],
+    "evolutions": [
+      {
+        "toId": "MAGMAR",
+        "toDexNr": 126,
+        "candies": 25
+      }
+    ],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm240.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm240.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/240.png",
+    "backgroundUrl": "/assets/backgrounds/fire_square.png",
+    "cryFreq": 280
+  },
+  {
+    "dexNr": 241,
+    "id": "MILTANK",
+    "name": "Miltank",
+    "generation": 2,
+    "primaryType": "Normal",
+    "secondaryType": null,
+    "stats": {
+      "attack": 157,
+      "defense": 193,
+      "stamina": 216
+    },
+    "minCp": 330,
+    "maxCp": 2354,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": false,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "TACKLE_FAST",
+        "name": "Tackle",
+        "type": "Normal",
+        "power": 4,
+        "energy": 6
+      },
+      {
+        "id": "ZEN_HEADBUTT_FAST",
+        "name": "Zen Headbutt",
+        "type": "Psychic",
+        "power": 8,
+        "energy": 6
+      },
+      {
+        "id": "ROLLOUT_FAST",
+        "name": "Rollout",
+        "type": "Rock",
+        "power": 7,
+        "energy": 13
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "STOMP",
+        "name": "Stomp",
+        "type": "Normal",
+        "power": 55,
+        "energy": 40
+      },
+      {
+        "id": "BODY_SLAM",
+        "name": "Body Slam",
+        "type": "Normal",
+        "power": 55,
+        "energy": 35
+      },
+      {
+        "id": "GYRO_BALL",
+        "name": "Gyro Ball",
+        "type": "Steel",
+        "power": 80,
+        "energy": 50
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm241.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm241.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/241.png",
+    "backgroundUrl": "/assets/backgrounds/normal_square.png",
+    "cryFreq": 317
+  },
+  {
     "dexNr": 242,
     "id": "BLISSEY",
     "name": "Blissey",
@@ -11945,6 +16193,202 @@
     "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/242.png",
     "backgroundUrl": "/assets/backgrounds/normal_square.png",
     "cryFreq": 354
+  },
+  {
+    "dexNr": 243,
+    "id": "RAIKOU",
+    "name": "Raikou",
+    "generation": 2,
+    "primaryType": "Electric",
+    "secondaryType": null,
+    "stats": {
+      "attack": 241,
+      "defense": 195,
+      "stamina": 207
+    },
+    "minCp": 483,
+    "maxCp": 3452,
+    "tierGrade": "A+",
+    "isLegendaryOrMythical": true,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "THUNDER_SHOCK_FAST",
+        "name": "Thunder Shock",
+        "type": "Electric",
+        "power": 4,
+        "energy": 9
+      },
+      {
+        "id": "VOLT_SWITCH_FAST",
+        "name": "Volt Switch",
+        "type": "Electric",
+        "power": 14,
+        "energy": 16
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "THUNDER",
+        "name": "Thunder",
+        "type": "Electric",
+        "power": 100,
+        "energy": 60
+      },
+      {
+        "id": "THUNDERBOLT",
+        "name": "Thunderbolt",
+        "type": "Electric",
+        "power": 90,
+        "energy": 55
+      },
+      {
+        "id": "WILD_CHARGE",
+        "name": "Wild Charge",
+        "type": "Electric",
+        "power": 100,
+        "energy": 45
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm243.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm243.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/243.png",
+    "backgroundUrl": "/assets/backgrounds/lightning_square.png",
+    "cryFreq": 391
+  },
+  {
+    "dexNr": 244,
+    "id": "ENTEI",
+    "name": "Entei",
+    "generation": 2,
+    "primaryType": "Fire",
+    "secondaryType": null,
+    "stats": {
+      "attack": 235,
+      "defense": 171,
+      "stamina": 251
+    },
+    "minCp": 486,
+    "maxCp": 3473,
+    "tierGrade": "A",
+    "isLegendaryOrMythical": true,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "FIRE_SPIN_FAST",
+        "name": "Fire Spin",
+        "type": "Fire",
+        "power": 11,
+        "energy": 10
+      },
+      {
+        "id": "FIRE_FANG_FAST",
+        "name": "Fire Fang",
+        "type": "Fire",
+        "power": 8,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "FLAMETHROWER",
+        "name": "Flamethrower",
+        "type": "Fire",
+        "power": 90,
+        "energy": 55
+      },
+      {
+        "id": "FIRE_BLAST",
+        "name": "Fire Blast",
+        "type": "Fire",
+        "power": 140,
+        "energy": 80
+      },
+      {
+        "id": "OVERHEAT",
+        "name": "Overheat",
+        "type": "Fire",
+        "power": 130,
+        "energy": 55
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm244.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm244.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/244.png",
+    "backgroundUrl": "/assets/backgrounds/fire_square.png",
+    "cryFreq": 428
+  },
+  {
+    "dexNr": 245,
+    "id": "SUICUNE",
+    "name": "Suicune",
+    "generation": 2,
+    "primaryType": "Water",
+    "secondaryType": null,
+    "stats": {
+      "attack": 180,
+      "defense": 235,
+      "stamina": 225
+    },
+    "minCp": 418,
+    "maxCp": 2983,
+    "tierGrade": "A",
+    "isLegendaryOrMythical": true,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "EXTRASENSORY_FAST",
+        "name": "Extrasensory",
+        "type": "Psychic",
+        "power": 8,
+        "energy": 10
+      },
+      {
+        "id": "SNARL_FAST",
+        "name": "Snarl",
+        "type": "Dark",
+        "power": 5,
+        "energy": 13
+      },
+      {
+        "id": "ICE_FANG_FAST",
+        "name": "Ice Fang",
+        "type": "Ice",
+        "power": 8,
+        "energy": 6
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "HYDRO_PUMP",
+        "name": "Hydro Pump",
+        "type": "Water",
+        "power": 130,
+        "energy": 75
+      },
+      {
+        "id": "BUBBLE_BEAM",
+        "name": "Bubble Beam",
+        "type": "Water",
+        "power": 35,
+        "energy": 40
+      },
+      {
+        "id": "WATER_PULSE",
+        "name": "Water Pulse",
+        "type": "Water",
+        "power": 80,
+        "energy": 50
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm245.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm245.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/245.png",
+    "backgroundUrl": "/assets/backgrounds/water_square.png",
+    "cryFreq": 465
   },
   {
     "dexNr": 246,
@@ -12216,6 +16660,139 @@
     "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/249.png",
     "backgroundUrl": "/assets/backgrounds/psychic_square.png",
     "cryFreq": 613
+  },
+  {
+    "dexNr": 250,
+    "id": "HO_OH",
+    "name": "Ho-Oh",
+    "generation": 2,
+    "primaryType": "Fire",
+    "secondaryType": "Flying",
+    "stats": {
+      "attack": 239,
+      "defense": 244,
+      "stamina": 214
+    },
+    "minCp": 541,
+    "maxCp": 3863,
+    "tierGrade": "A+",
+    "isLegendaryOrMythical": true,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "EXTRASENSORY_FAST",
+        "name": "Extrasensory",
+        "type": "Psychic",
+        "power": 8,
+        "energy": 10
+      },
+      {
+        "id": "STEEL_WING_FAST",
+        "name": "Steel Wing",
+        "type": "Steel",
+        "power": 7,
+        "energy": 6
+      },
+      {
+        "id": "HIDDEN_POWER_FAST",
+        "name": "Hidden Power",
+        "type": "Normal",
+        "power": 9,
+        "energy": 8
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "BRAVE_BIRD",
+        "name": "Brave Bird",
+        "type": "Flying",
+        "power": 130,
+        "energy": 55
+      },
+      {
+        "id": "FIRE_BLAST",
+        "name": "Fire Blast",
+        "type": "Fire",
+        "power": 140,
+        "energy": 80
+      },
+      {
+        "id": "SOLAR_BEAM",
+        "name": "Solar Beam",
+        "type": "Grass",
+        "power": 150,
+        "energy": 80
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm250.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm250.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/250.png",
+    "backgroundUrl": "/assets/backgrounds/fire_square.png",
+    "cryFreq": 230
+  },
+  {
+    "dexNr": 251,
+    "id": "CELEBI",
+    "name": "Celebi",
+    "generation": 2,
+    "primaryType": "Psychic",
+    "secondaryType": "Grass",
+    "stats": {
+      "attack": 210,
+      "defense": 210,
+      "stamina": 225
+    },
+    "minCp": 457,
+    "maxCp": 3265,
+    "tierGrade": "B",
+    "isLegendaryOrMythical": true,
+    "isRocketSignature": false,
+    "quickMoves": [
+      {
+        "id": "CONFUSION_FAST",
+        "name": "Confusion",
+        "type": "Psychic",
+        "power": 16,
+        "energy": 14
+      },
+      {
+        "id": "CHARGE_BEAM_FAST",
+        "name": "Charge Beam",
+        "type": "Electric",
+        "power": 5,
+        "energy": 11
+      }
+    ],
+    "chargedMoves": [
+      {
+        "id": "HYPER_BEAM",
+        "name": "Hyper Beam",
+        "type": "Normal",
+        "power": 150,
+        "energy": 80
+      },
+      {
+        "id": "PSYCHIC",
+        "name": "Psychic",
+        "type": "Psychic",
+        "power": 75,
+        "energy": 55
+      },
+      {
+        "id": "DAZZLING_GLEAM",
+        "name": "Dazzling Gleam",
+        "type": "Fairy",
+        "power": 90,
+        "energy": 55
+      }
+    ],
+    "evolutions": [],
+    "spriteUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm251.icon.png",
+    "shinyUrl": "https://raw.githubusercontent.com/pokemon-go-api/assets/main/Pokemon/pm251.s.icon.png",
+    "fallbackSpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/251.png",
+    "backgroundUrl": "/assets/backgrounds/psychic_square.png",
+    "cryFreq": 267
   },
   {
     "dexNr": 1500,

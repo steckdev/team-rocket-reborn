@@ -31,6 +31,7 @@ interface MapEngineProps {
   activeLureTimeLeft: number;
   onOpenDisguiseWardrobe: () => void;
   onOpenSagaHQ: () => void;
+  onOpenHeists: () => void;
   onOpenHideout: () => void;
   onSelectSpawn: (spawn: TrainerEncounterSpawn, inRange: boolean, distMeters: number) => void;
   onSelectWaypoint: (wp: Waypoint, inRange: boolean, distMeters: number) => void;
@@ -61,6 +62,7 @@ export default function MapEngine({
   activeLureTimeLeft,
   onOpenDisguiseWardrobe,
   onOpenSagaHQ,
+  onOpenHeists,
   onOpenHideout,
   onSelectSpawn,
   onSelectWaypoint
@@ -154,8 +156,8 @@ export default function MapEngine({
       html: `
         <div style="
           position: relative;
-          width: 56px;
-          height: 56px;
+          width: 60px;
+          height: 60px;
           border-radius: 50%;
           border: 3px solid #e11d48;
           box-shadow: 0 0 22px rgba(225, 29, 72, 0.8), inset 0 0 10px rgba(0,0,0,0.7);
@@ -164,25 +166,27 @@ export default function MapEngine({
           align-items: center;
           justify-content: center;
         ">
-          <img src="${operative.sprite}" style="width: 46px; height: 46px; object-fit: contain;" alt="${operative.codename}" />
+          <img src="${disguise.sprite}" style="width: 50px; height: 50px; object-fit: contain;" alt="${disguise.name}" />
           <div style="
             position: absolute;
-            top: -8px;
-            right: -8px;
+            bottom: -5px;
+            right: -5px;
             width: 24px;
             height: 24px;
             border-radius: 50%;
-            background: #1e1b4b;
+            background: #090710;
             border: 1.5px solid #fb7185;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 13px;
-          ">${disguise.icon}</div>
+            overflow: hidden;
+          ">
+            <img src="${operative.sprite}" style="width: 20px; height: 20px; object-fit: contain;" alt="${operative.codename}" />
+          </div>
         </div>
       `,
-      iconSize: [56, 56],
-      iconAnchor: [28, 28]
+      iconSize: [60, 60],
+      iconAnchor: [30, 30]
     });
 
     if (!playerMarkerRef.current) {
@@ -517,7 +521,7 @@ export default function MapEngine({
           </button>
         )}
 
-        {/* Active Disguise Button */}
+        {/* Active Disguise Button with Live Costume Sprite */}
         <button
           type="button"
           onClick={onOpenDisguiseWardrobe}
@@ -526,20 +530,40 @@ export default function MapEngine({
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            padding: '8px 12px',
+            padding: '5px 12px 5px 6px',
             borderRadius: '999px',
             color: '#f8fafc',
             cursor: 'pointer',
             border: '1.5px solid rgba(16, 185, 129, 0.55)'
           }}
         >
-          <span style={{ fontSize: '1.15rem' }}>{disguise.icon}</span>
+          <img
+            src={disguise.sprite}
+            alt={disguise.name}
+            style={{ width: '34px', height: '34px', objectFit: 'contain' }}
+          />
           <div style={{ textAlign: 'left' }}>
             <div style={{ fontSize: '0.62rem', color: '#6ee7b7', fontWeight: 800 }}>DISGUISE</div>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, maxWidth: '125px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 700, maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {disguise.name}
             </div>
           </div>
+        </button>
+
+        {/* Special Heist Operations Button */}
+        <button
+          type="button"
+          onClick={onOpenHeists}
+          className="btn-secondary"
+          style={{
+            padding: '8px 13px',
+            fontSize: '0.73rem',
+            borderColor: 'rgba(251, 191, 36, 0.55)',
+            color: '#fde047',
+            justifyContent: 'flex-start'
+          }}
+        >
+          🚢 SPECIAL HEISTS (3)
         </button>
 
         {/* Giovanni Saga Button */}

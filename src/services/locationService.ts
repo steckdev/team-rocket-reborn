@@ -109,6 +109,51 @@ export function generateTrainerSpawns(
   return spawns;
 }
 
+export function createEncounterFromArchetype(
+  archetypeId: string,
+  centerLat: number,
+  centerLng: number
+): TrainerEncounterSpawn {
+  const archetype = TRAINER_ARCHETYPES.find((t) => t.id === archetypeId) || TRAINER_ARCHETYPES[0];
+  const meta = TIER_META[archetype.tier];
+  const partyCount = archetype.isOnlyPokemon ? 1 : archetype.partySizeRange[1];
+  const party: ActiveTrainerPokemon[] = [];
+
+  for (let pIdx = 0; pIdx < partyCount; pIdx++) {
+    const isAce = pIdx === partyCount - 1;
+    const dexPool = isAce ? archetype.signaturePoolDex : archetype.supportPoolDex;
+    const chosenDex = dexPool[Math.floor(Math.random() * dexPool.length)] || 19;
+    const species = getPokemonByDex(chosenDex);
+    const cp = Math.max(60, Math.round(species.maxCp * meta.cpScale * (isAce ? 1.15 : 0.92)));
+    const maxHp = Math.round(meta.hpScale * (0.9 + species.stats.stamina / 250) * (isAce ? 1.18 : 0.92));
+    const nickList = AFFECTIONATE_NICKNAMES[chosenDex];
+
+    party.push({
+      dexNr: chosenDex,
+      species,
+      nickname: archetype.moralWeight === 'heartbreaking' && nickList ? nickList[0] : null,
+      cp,
+      maxHp,
+      isShiny: Math.random() < 0.06,
+      isSignatureAce: isAce,
+      bondYearsText: archetype.isOnlyPokemon ? 'Lifelong Sole Partner' : isAce ? 'Heist Ace' : 'Vanguard Escort'
+    });
+  }
+
+  return {
+    id: `heist_enc_${archetype.id}_${Date.now()}`,
+    lat: centerLat,
+    lng: centerLng,
+    archetype,
+    party,
+    tier: archetype.tier,
+    auraColor: meta.color,
+    tierLabel: meta.label,
+    spawnedAt: Date.now(),
+    expiresAt: Date.now() + 30 * 60 * 1000
+  };
+}
+
 const GYM_DEFENDERS = [
   { leaderName: 'Warden Brock-Cadet', leaderTitle: 'Pewter Bastion Guard', dexNr: 142 }, // Aerodactyl
   { leaderName: 'Captain Misty-Guard', leaderTitle: 'Cerulean Gym Escort', dexNr: 131 }, // Lapras

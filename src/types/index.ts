@@ -75,7 +75,7 @@ export interface Disguise {
   name: string;
   tagline: string;
   icon: string;
-  sprite?: string;
+  sprite: string;
   description: string;
   effectiveClasses: TrainerClassCategory[];
   surpriseBonus: number; // +0.0 to +0.50 ambush & snag bonus when effective
@@ -240,6 +240,7 @@ export interface ExecutiveInfo {
   quote: string;
   philosophy: string;
   emoji: string;
+  sprite: string;
   accentColor: string;
   glowColor: string;
   passivePerkName: string;
@@ -250,8 +251,36 @@ export interface SagaDialogueStep {
   speaker: string;
   speakerRole: string;
   emoji: string;
+  avatar?: string;
   text: string;
   stageDirection?: string;
+}
+
+export interface HeistStage {
+  id: string;
+  stageTitle: string;
+  trainerArchetypeId: string;
+  recommendedDisguiseId: string;
+  narrativeIntro: string;
+}
+
+export interface HeistOperation {
+  id: string;
+  title: string;
+  subtitle: string;
+  locationLabel: string;
+  requiredRank: number;
+  bannerColor: string;
+  bossSprite: string;
+  briefingText: string;
+  stages: HeistStage[];
+  completionReward: {
+    credits: number;
+    favor: number;
+    shadowShards: number;
+    bonusDexNr: number;
+    bonusPokemonLabel: string;
+  };
 }
 
 export interface SagaBranchChoice {
@@ -359,6 +388,7 @@ export interface GameState {
   customMottoLine2: string;
   activeExecutiveId: ExecutiveId;
   completedSagaChapters: string[];
+  completedHeists?: string[];
   giovanniFavor: number;   // Drives Rocket Rank 1 -> 7 (Right Hand to Giovanni!)
   humanityScore: number;   // 0 (Pure Shadow Ruthless) to 100 (Secretly Soft-Hearted Anti-Hero), starts at 55
   worldDarknessIndex: number; // 0 to 100 — rises as Team Rocket terrorizes routes!

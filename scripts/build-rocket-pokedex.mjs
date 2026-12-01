@@ -121,9 +121,7 @@ function buildPokedex() {
   for (const entry of rawList) {
     const dex = entry.dexNr;
     if (!dex) continue;
-    const isKanto = dex >= 1 && dex <= 151;
-    const isCuratedJohto = JOHTO_STORY_DEX_NUMBERS.has(dex);
-    if (!isKanto && !isCuratedJohto) continue;
+    if (dex < 1 || dex > 251) continue;
 
     // Prefer base form over regional/costume forms
     const formId = entry.formId || '';

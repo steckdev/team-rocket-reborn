@@ -168,25 +168,31 @@ export default function DisguiseWardrobeModal({
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
-                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                     <div
                       style={{
-                        width: '44px',
-                        height: '44px',
-                        borderRadius: '12px',
-                        background: 'rgba(225, 29, 72, 0.16)',
+                        width: '62px',
+                        height: '62px',
+                        borderRadius: '14px',
+                        background: 'rgba(225, 29, 72, 0.14)',
                         border: '1px solid rgba(251, 113, 133, 0.35)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        fontSize: '1.5rem',
-                        flexShrink: 0
+                        flexShrink: 0,
+                        padding: '4px'
                       }}
                     >
-                      {d.icon}
+                      <img
+                        src={d.sprite}
+                        alt={d.name}
+                        style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                      />
                     </div>
                     <div>
-                      <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#f8fafc' }}>{d.name}</div>
+                      <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#f8fafc' }}>
+                        {d.icon} {d.name}
+                      </div>
                       <div style={{ fontSize: '0.72rem', color: '#fda4af', fontStyle: 'italic' }}>{d.tagline}</div>
                     </div>
                   </div>

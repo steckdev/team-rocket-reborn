@@ -110,6 +110,10 @@ export default function TrainerEncounterModal({
   const [combatLog, setCombatLog] = useState<string>('Tap ATTACK rapidly to build Charged Move energy!');
   const [enemyRecoil, setEnemyRecoil] = useState<boolean>(false);
 
+  // Charged Move Overcharge Target Ring Minigame
+  const [isOvercharging, setIsOvercharging] = useState<boolean>(false);
+  const [overchargeScale, setOverchargeScale] = useState<number>(1.75);
+
   // Snagging State
   const [selectedBallId, setSelectedBallId] = useState<string>(
     (inventory.snag_ball_mk1 || 0) > 0
@@ -270,10 +274,33 @@ export default function TrainerEncounterModal({
     applyDamageToEnemy(dmg);
   };
 
-  // Player Charged Move!
+  // Player Charged Move -> Opens Interactive Overcharge Ring!
   const handleChargedAttack = () => {
-    if (phase !== 'battle' || playerEnergy < chargedMove.energy) return;
+    if (phase !== 'battle' || playerEnergy < chargedMove.energy || isOvercharging) return;
     setPlayerEnergy((prev) => Math.max(0, prev - chargedMove.energy));
+    sounds.playUiTap();
+    setOverchargeScale(1.75);
+    setIsOvercharging(true);
+  };
+
+  useEffect(() => {
+    if (!isOvercharging) return;
+    const iv = setInterval(() => {
+      setOverchargeScale((prev) => {
+        const next = +(prev - 0.055).toFixed(3);
+        if (next <= 0.48) {
+          clearInterval(iv);
+          resolveOverchargeStrike(0.48);
+          return 1.75;
+        }
+        return next;
+      });
+    }, 45);
+    return () => clearInterval(iv);
+  }, [isOvercharging]);
+
+  const resolveOverchargeStrike = (lockedScale: number) => {
+    setIsOvercharging(false);
 
     if (enemyShields > 0) {
       setEnemyShields((s) => s - 1);
@@ -281,6 +308,14 @@ export default function TrainerEncounterModal({
       setCombatLog(`⚠️ ${archetype.name} panicked and burned their Protect Shield against ${chargedMove.name}!`);
       return;
     }
+
+    const distFromBullseye = Math.abs(lockedScale - 1.0);
+    const timingTier =
+      distFromBullseye <= 0.16
+        ? { label: '🔥 EXCELLENT SHADOW OVERCHARGE!', mult: 1.45 }
+        : distFromBullseye <= 0.34
+        ? { label: '⚡ GREAT OVERCHARGE!', mult: 1.25 }
+        : { label: '💥 NICE STRIKE!', mult: 1.1 };
 
     const eff = getTypeEffectiveness(chargedMove.type, activeEnemy.species.primaryType, activeEnemy.species.secondaryType);
     const shadowMult = activePlayerMon.isShadowBoosted ? 1.25 : 1.0;
@@ -291,6 +326,7 @@ export default function TrainerEncounterModal({
       28,
       Math.round(
         (chargedMove.power * 0.92 + activePlayerMon.cp / 42) *
+          timingTier.mult *
           eff.multiplier *
           operative.attackMultiplier *
           shadowMult *
@@ -299,13 +335,13 @@ export default function TrainerEncounterModal({
       )
     );
 
-    sounds.playAttackHit(true, eff.multiplier > 1.2);
+    sounds.playAttackHit(true, eff.multiplier > 1.2 || timingTier.mult > 1.3);
     haptics.medium();
     setEnemyRecoil(true);
     setTimeout(() => setEnemyRecoil(false), 320);
 
     setCombatLog(
-      `💥 SHADOW OVERCHARGE! ${chargedMove.name} dealt ${dmg} DMG!${eff.label ? ` ${eff.label}` : ''}`
+      `${timingTier.label} ${chargedMove.name} dealt ${dmg} DMG!${eff.label ? ` ${eff.label}` : ''}`
     );
     applyDamageToEnemy(dmg);
   };
@@ -567,30 +603,40 @@ export default function TrainerEncounterModal({
               =============================================================== */}
           {phase === 'approach' && (
             <>
+              {/* Side-by-Side Wearable Disguise vs Unsuspecting Trainer */}
               <div
                 style={{
                   display: 'flex',
-                  alignItems: 'center',
-                  gap: '14px',
+                  flexDirection: 'column',
+                  gap: '10px',
                   padding: '14px',
                   borderRadius: '16px',
                   background: 'rgba(255,255,255,0.04)',
                   border: '1px solid rgba(255,255,255,0.1)'
                 }}
               >
-                <img
-                  src={archetype.sprite}
-                  alt={archetype.name}
-                  style={{ width: '86px', height: '86px', objectFit: 'contain', flexShrink: 0 }}
-                />
-                <div>
-                  <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 700, textTransform: 'uppercase' }}>
-                    {archetype.trainerClass} • Carrying {party.length} Pokémon
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', gap: '8px' }}>
+                  <div style={{ textAlign: 'center' }}>
+                    <img
+                      src={disguise.sprite}
+                      alt={disguise.name}
+                      style={{ width: '82px', height: '82px', objectFit: 'contain' }}
+                    />
+                    <div style={{ fontSize: '0.64rem', color: '#6ee7b7', fontWeight: 800 }}>YOU (IN DISGUISE)</div>
                   </div>
-                  <p style={{ fontSize: '0.84rem', color: '#f1f5f9', fontStyle: 'italic', marginTop: '6px', lineHeight: 1.45 }}>
-                    {specificGreeting}
-                  </p>
+                  <div style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 800 }}>•••</div>
+                  <div style={{ textAlign: 'center' }}>
+                    <img
+                      src={archetype.sprite}
+                      alt={archetype.name}
+                      style={{ width: '86px', height: '86px', objectFit: 'contain' }}
+                    />
+                    <div style={{ fontSize: '0.64rem', color: '#fde047', fontWeight: 800 }}>{archetype.trainerClass.toUpperCase()}</div>
+                  </div>
                 </div>
+                <p style={{ fontSize: '0.84rem', color: '#f1f5f9', fontStyle: 'italic', textAlign: 'center', lineHeight: 1.45 }}>
+                  {specificGreeting}
+                </p>
               </div>
 
               {/* Preview of Trainer's Partner */}
@@ -711,12 +757,20 @@ export default function TrainerEncounterModal({
                 <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#fda4af', letterSpacing: '0.12em' }}>
                   {revealMode === 'motto' ? '💨 SMOKE BOMB & SPOTLIGHT REVEAL!' : '🌑 COLD CRIMSON AMBUSH!'}
                 </div>
-                <img
-                  src={operative.sprite}
-                  alt={operative.name}
-                  className="animate-float"
-                  style={{ width: '108px', height: '108px', objectFit: 'contain', margin: '8px auto' }}
-                />
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px', margin: '8px 0' }}>
+                  <img
+                    src={disguise.sprite}
+                    alt="Tossed Disguise"
+                    style={{ width: '58px', height: '58px', objectFit: 'contain', opacity: 0.42, transform: 'rotate(-16deg)' }}
+                  />
+                  <span style={{ fontSize: '1.1rem' }}>💨➔</span>
+                  <img
+                    src={operative.sprite}
+                    alt={operative.name}
+                    className="animate-float"
+                    style={{ width: '108px', height: '108px', objectFit: 'contain' }}
+                  />
+                </div>
                 {revealMode === 'motto' ? (
                   <>
                     <div className="font-cinzel" style={{ fontSize: '0.95rem', fontWeight: 800, color: '#ffffff' }}>
@@ -887,6 +941,62 @@ export default function TrainerEncounterModal({
                     </div>
                   </div>
                 </div>
+
+                {/* Interactive Charged Move Overcharge Target Ring Overlay */}
+                {isOvercharging && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background: 'rgba(8, 6, 15, 0.82)',
+                      backdropFilter: 'blur(4px)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '10px',
+                      zIndex: 25
+                    }}
+                  >
+                    <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#fde047', letterSpacing: '0.08em' }}>
+                      TAP WHEN CRIMSON RING HITS THE GOLD TARGET!
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => resolveOverchargeStrike(overchargeScale)}
+                      aria-label="Lock Charged Move Overcharge"
+                      style={{
+                        position: 'relative',
+                        width: '124px',
+                        height: '124px',
+                        borderRadius: '50%',
+                        background: 'rgba(225, 29, 72, 0.14)',
+                        border: '3px dashed #fbbf24',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        color: '#fff',
+                        fontWeight: 900,
+                        fontSize: '0.75rem'
+                      }}
+                    >
+                      <span
+                        style={{
+                          position: 'absolute',
+                          width: '118px',
+                          height: '118px',
+                          borderRadius: '50%',
+                          border: `4px solid ${Math.abs(overchargeScale - 1.0) <= 0.16 ? '#34d399' : '#e11d48'}`,
+                          transform: `scale(${overchargeScale})`,
+                          pointerEvents: 'none',
+                          boxShadow: '0 0 18px rgba(225, 29, 72, 0.8)'
+                        }}
+                      />
+                      STRIKE!
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Combat Feed */}

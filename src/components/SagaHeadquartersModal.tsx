@@ -120,14 +120,32 @@ export default function SagaHeadquartersModal({
 
             {/* Dialogue Steps */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {activeChapter.dialogue.map((d, i) => (
-                <div key={i} className="glass-card" style={{ padding: '10px 12px' }}>
-                  <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#fda4af' }}>
-                    {d.emoji} {d.speaker} <span style={{ color: '#94a3b8', fontWeight: 500 }}>— {d.speakerRole}</span>
+              {activeChapter.dialogue.map((d, i) => {
+                const speakerSprite = d.speaker.includes('Giovanni')
+                  ? EXECUTIVES.giovanni.sprite
+                  : d.speaker.includes('Petrel')
+                  ? EXECUTIVES.petrel.sprite
+                  : d.speaker.includes('Ariana')
+                  ? EXECUTIVES.ariana.sprite
+                  : d.speaker.includes('Archer')
+                  ? EXECUTIVES.archer.sprite
+                  : EXECUTIVES.jessie_james.sprite;
+                return (
+                  <div key={i} className="glass-card" style={{ padding: '10px 12px', display: 'flex', gap: '10px', alignItems: 'center' }}>
+                    <img
+                      src={speakerSprite}
+                      alt={d.speaker}
+                      style={{ width: '54px', height: '54px', objectFit: 'contain', flexShrink: 0 }}
+                    />
+                    <div>
+                      <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#fda4af' }}>
+                        {d.emoji} {d.speaker} <span style={{ color: '#94a3b8', fontWeight: 500 }}>— {d.speakerRole}</span>
+                      </div>
+                      <p style={{ fontSize: '0.8rem', color: '#f1f5f9', marginTop: '4px', lineHeight: 1.45 }}>{d.text}</p>
+                    </div>
                   </div>
-                  <p style={{ fontSize: '0.8rem', color: '#f1f5f9', marginTop: '4px', lineHeight: 1.45 }}>{d.text}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Branching Choice */}
@@ -276,12 +294,19 @@ export default function SagaHeadquartersModal({
                     border: active ? `2px solid ${ex.accentColor}` : '1px solid rgba(255,255,255,0.1)'
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                      <div style={{ fontWeight: 800, fontSize: '0.9rem' }}>
-                        {ex.emoji} {ex.name}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <img
+                        src={ex.sprite}
+                        alt={ex.name}
+                        style={{ width: '58px', height: '58px', objectFit: 'contain', flexShrink: 0 }}
+                      />
+                      <div>
+                        <div style={{ fontWeight: 800, fontSize: '0.9rem' }}>
+                          {ex.emoji} {ex.name}
+                        </div>
+                        <div style={{ fontSize: '0.72rem', color: ex.accentColor, fontWeight: 700 }}>{ex.title}</div>
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: ex.accentColor, fontWeight: 700 }}>{ex.title}</div>
                     </div>
                     {active ? (
                       <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#34d399' }}>✓ ACTIVE PATRON</span>
