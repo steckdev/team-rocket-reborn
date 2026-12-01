@@ -75,6 +75,16 @@ export const INITIAL_QUESTS: MissionQuest[] = [
     current: 0,
     reward: { snag_energy: 30, silph_chip: 2 },
     claimed: false
+  },
+  {
+    id: 'q_pokecenter_mischief',
+    title: 'Pokémon Center Mischief',
+    desc: 'Raid or prank 1 Pokémon Center under Officer Jenny\'s nose',
+    target: 1,
+    current: 0,
+    reward: { rocket_credits: 320, snag_ball_phantom: 1, shadow_shards: 2 },
+    claimed: false,
+    alignmentTag: 'comedy'
   }
 ];
 
@@ -91,9 +101,11 @@ export function createInitialGameState(): GameState {
     customMottoLine2: 'Team Rocket Reborn just eclipsed the sun!',
     activeExecutiveId: 'jessie_james',
     completedSagaChapters: [],
+    completedHeists: [],
     giovanniFavor: 0,
     humanityScore: 55,
     worldDarknessIndex: 12,
+    wantedHeat: 0,
     totalKmWalked: 0,
     buddyKmProgress: 0,
     lastDailyReset: new Date().toDateString(),
@@ -134,6 +146,8 @@ export function createInitialGameState(): GameState {
       disguiseAmbushes: 0,
       dramaticMottosRecited: 0,
       gymsRaided: 0,
+      pokecentersRaided: 0,
+      duplicatesDispatched: 0,
       gadgetsCrafted: 0,
       pokemonReturnedToOwners: 0,
       kmWalked: 0
@@ -156,9 +170,15 @@ export function loadGameState(): GameState {
     if (!raw) return createInitialGameState();
     const parsed = JSON.parse(raw);
     const base = createInitialGameState();
+    const savedQuests: MissionQuest[] = Array.isArray(parsed.quests) ? parsed.quests : base.quests;
+    const mergedQuests = [
+      ...savedQuests,
+      ...INITIAL_QUESTS.filter((iq) => !savedQuests.some((sq) => sq.id === iq.id))
+    ];
     return {
       ...base,
       ...parsed,
+      quests: mergedQuests,
       inventory: { ...base.inventory, ...(parsed.inventory || {}) },
       stats: { ...base.stats, ...(parsed.stats || {}) },
       settings: { ...base.settings, ...(parsed.settings || {}) }

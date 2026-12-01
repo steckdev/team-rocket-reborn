@@ -107,6 +107,7 @@ export interface TrainerArchetype {
   emojiAvatar: string;
   moralWeight: MoralWeight;
   isOnlyPokemon: boolean;
+  useOpenDexPool?: boolean; // Draws dynamically from all 251 species in this Tier, weighted toward Unsnagged!
   partySizeRange: [number, number];
   signaturePoolDex: number[];
   supportPoolDex: number[];
@@ -179,6 +180,7 @@ export interface RocketItem {
   id: string;
   name: string;
   icon: string;
+  sprite?: string;
   category: 'energy' | 'currency' | 'snag_ball' | 'gadget' | 'ration' | 'shard' | 'material';
   description: string;
   gameplayEffect: string;
@@ -212,8 +214,9 @@ export interface WorkbenchSlot {
 export interface Waypoint {
   id: string;
   name: string;
-  type: 'pokestop_hijack' | 'safehouse' | 'gym_bastion' | 'black_market';
+  type: 'pokestop_hijack' | 'safehouse' | 'gym_bastion' | 'black_market' | 'pokecenter_raid';
   icon: string;
+  sprite?: string;
   color: string;
   lat: number;
   lng: number;
@@ -372,6 +375,8 @@ export interface GameStats {
   disguiseAmbushes: number;
   dramaticMottosRecited: number;
   gymsRaided: number;
+  pokecentersRaided?: number;
+  duplicatesDispatched?: number;
   gadgetsCrafted: number;
   pokemonReturnedToOwners: number;
   kmWalked: number;
@@ -392,6 +397,7 @@ export interface GameState {
   giovanniFavor: number;   // Drives Rocket Rank 1 -> 7 (Right Hand to Giovanni!)
   humanityScore: number;   // 0 (Pure Shadow Ruthless) to 100 (Secretly Soft-Hearted Anti-Hero), starts at 55
   worldDarknessIndex: number; // 0 to 100 — rises as Team Rocket terrorizes routes!
+  wantedHeat?: number;     // 0 to 100 — Police Pursuit Heat from Mischief & PokéCenter Raids!
   totalKmWalked: number;
   buddyKmProgress: number;
   lastDailyReset: string;

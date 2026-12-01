@@ -100,7 +100,15 @@ export default function WaypointAndRaidModal({
       <div className="glass-panel" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '1.8rem' }}>{waypoint.icon}</span>
+            {waypoint.sprite ? (
+              <img
+                src={waypoint.sprite}
+                alt={waypoint.name}
+                style={{ width: '48px', height: '48px', objectFit: 'contain', filter: 'drop-shadow(0 3px 8px rgba(0,0,0,0.6))' }}
+              />
+            ) : (
+              <span style={{ fontSize: '1.8rem' }}>{waypoint.icon}</span>
+            )}
             <div>
               <h1 id="waypoint-modal-title" className="font-display" style={{ fontSize: '1rem', color: '#fda4af' }}>
                 {waypoint.name}

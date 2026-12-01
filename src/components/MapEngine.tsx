@@ -20,6 +20,8 @@ interface MapEngineProps {
   giovanniFavor: number;
   humanityScore: number;
   worldDarknessIndex: number;
+  wantedHeat: number;
+  snaggedDex: Record<number, number>;
   snagEnergy: number;
   credits: number;
   completedSagaChapters: string[];
@@ -51,6 +53,8 @@ export default function MapEngine({
   giovanniFavor,
   humanityScore,
   worldDarknessIndex,
+  wantedHeat,
+  snaggedDex,
   snagEnergy,
   credits,
   completedSagaChapters,
@@ -217,7 +221,7 @@ export default function MapEngine({
     if (!group) return;
     group.clearLayers();
 
-    // Waypoints
+    // Waypoints — Custom Isometric RPG Landmark Buildings!
     waypoints.forEach((wp) => {
       const dist = getDistanceMeters(playerPos.lat, playerPos.lng, wp.lat, wp.lng);
       const inRange = dist <= interactionRadius;
@@ -227,23 +231,27 @@ export default function MapEngine({
         className: 'rocket-wp-marker',
         html: `
           <div style="
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: rgba(12, 10, 24, 0.92);
+            position: relative;
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            background: radial-gradient(circle, rgba(22, 16, 40, 0.94), rgba(8, 6, 15, 0.96));
             border: 2px solid ${onCooldown ? '#475569' : wp.color};
-            box-shadow: 0 0 ${inRange ? '16px' : '6px'} ${onCooldown ? 'transparent' : wp.color};
+            box-shadow: 0 0 ${inRange ? '20px' : '8px'} ${onCooldown ? 'transparent' : wp.color};
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
             opacity: ${onCooldown ? 0.55 : 1};
           ">
-            ${wp.icon}
+            ${
+              wp.sprite
+                ? `<img src="${wp.sprite}" style="width: 48px; height: 48px; object-fit: contain;" alt="${wp.name}" />`
+                : `<span style="font-size: 22px;">${wp.icon}</span>`
+            }
           </div>
         `,
-        iconSize: [42, 42],
-        iconAnchor: [21, 21]
+        iconSize: [58, 58],
+        iconAnchor: [29, 29]
       });
 
       L.marker([wp.lat, wp.lng], { icon: wpIcon })
@@ -251,50 +259,67 @@ export default function MapEngine({
         .addTo(group);
     });
 
-    // Traveling Trainers
+    // Traveling Trainers — High Visibility + NEW Dex Target Badges!
     spawns.forEach((sp) => {
       const dist = getDistanceMeters(playerPos.lat, playerPos.lng, sp.lat, sp.lng);
       const inRange = dist <= interactionRadius;
       const ace = sp.party[sp.party.length - 1];
       const disguiseMatches = disguise.effectiveClasses.includes(sp.archetype.category);
+      const isNewDexTarget = !snaggedDex[ace.dexNr];
 
       const trIcon = L.divIcon({
         className: 'rocket-trainer-marker',
         html: `
           <div style="
             position: relative;
-            width: 62px;
-            height: 62px;
+            width: 68px;
+            height: 68px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
           ">
             <div style="
-              width: 50px;
-              height: 50px;
+              width: 56px;
+              height: 56px;
               border-radius: 50%;
-              background: radial-gradient(circle, rgba(24, 18, 42, 0.95), rgba(9, 7, 16, 0.98));
+              background: radial-gradient(circle, rgba(28, 20, 48, 0.96), rgba(9, 7, 16, 0.98));
               border: 2.5px solid ${sp.auraColor};
-              box-shadow: 0 0 ${inRange ? '18px' : '8px'} ${sp.auraColor};
+              box-shadow: 0 0 ${inRange ? '20px' : '9px'} ${sp.auraColor};
               display: flex;
               align-items: center;
               justify-content: center;
               overflow: hidden;
             ">
-              <img src="${sp.archetype.sprite}" style="width: 42px; height: 42px; object-fit: contain;" alt="${sp.archetype.name}" />
+              <img src="${sp.archetype.sprite}" style="width: 48px; height: 48px; object-fit: contain;" alt="${sp.archetype.name}" />
             </div>
             <img src="${ace.species.spriteUrl}" style="
               position: absolute;
               bottom: 0;
               right: -2px;
-              width: 26px;
-              height: 26px;
+              width: 28px;
+              height: 28px;
               border-radius: 50%;
               background: #090710;
-              border: 1.5px solid ${sp.auraColor};
+              border: 1.5px solid ${isNewDexTarget ? '#34d399' : sp.auraColor};
               object-fit: contain;
             " alt="${ace.species.name}" />
+            ${
+              isNewDexTarget
+                ? `<span style="
+                    position: absolute;
+                    bottom: -4px;
+                    left: -2px;
+                    background: #065f46;
+                    color: #6ee7b7;
+                    border: 1px solid #34d399;
+                    border-radius: 8px;
+                    font-size: 7.5px;
+                    font-weight: 900;
+                    padding: 1px 4px;
+                  ">NEW!</span>`
+                : ''
+            }
             ${
               sp.archetype.isOnlyPokemon
                 ? `<span style="
@@ -329,15 +354,15 @@ export default function MapEngine({
             }
           </div>
         `,
-        iconSize: [62, 62],
-        iconAnchor: [31, 31]
+        iconSize: [68, 68],
+        iconAnchor: [34, 34]
       });
 
       L.marker([sp.lat, sp.lng], { icon: trIcon })
         .on('click', () => onSelectSpawn(sp, inRange, Math.round(dist)))
         .addTo(group);
     });
-  }, [spawns, waypoints, playerPos, disguise, interactionRadius, onSelectSpawn, onSelectWaypoint]);
+  }, [spawns, waypoints, playerPos, disguise, snaggedDex, interactionRadius, onSelectSpawn, onSelectWaypoint]);
 
   const nudgeStep = (dLat: number, dLng: number) => {
     sounds.playUiTap();
@@ -406,7 +431,8 @@ export default function MapEngine({
               </div>
               <div style={{ fontSize: '0.67rem', color: '#cbd5e1' }}>
                 👑 {giovanniFavor}
-                {nextRank ? ` / ${nextRank.minFavor} Favor` : ' (MAX)'} • 🌑 Eclipse {worldDarknessIndex}%
+                {nextRank ? ` / ${nextRank.minFavor}` : ' (MAX)'} • 🌑 {worldDarknessIndex}%
+                {wantedHeat > 0 ? ` • 🚓 Heat ${wantedHeat}%` : ''}
               </div>
             </div>
           </button>

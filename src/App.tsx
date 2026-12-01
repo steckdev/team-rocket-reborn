@@ -14,6 +14,7 @@ import {
   getDistanceMeters
 } from './services/locationService';
 import { getPokemonByDex } from './services/pokedexService';
+import { getPowerUpCost } from './services/pokemonGrindEngine';
 import { DISGUISES, OPERATIVES } from './data/operativesData';
 import { GADGET_RECIPES, ROCKET_ITEMS } from './data/itemsData';
 import { getRankFromFavor } from './data/sagaData';
@@ -42,6 +43,7 @@ import SagaHeadquartersModal from './components/SagaHeadquartersModal';
 import HeistOperationsModal from './components/HeistOperationsModal';
 import RocketDex from './components/RocketDex';
 import WaypointAndRaidModal from './components/WaypointAndRaidModal';
+import PokecenterMischiefModal from './components/PokecenterMischiefModal';
 import { MissionDirectivesView, Navigation, SettingsView, ToastBanner } from './components/NavigationAndChrome';
 
 // Default starting coordinates (Celadon / Viridian urban hub fallback before GPS locks)
@@ -115,10 +117,17 @@ export default function App() {
     const stored = loadActiveSpawns().filter(
       (s) => s && !gameState.attemptedSpawns[s.id] && s.expiresAt > Date.now()
     );
-    if (stored.length >= 5) {
+    if (stored.length >= 6) {
       setSpawns(stored);
     } else {
-      const fresh = generateTrainerSpawns(playerPos.lat, playerPos.lng, 8, rankInfo.maxEncounterTier);
+      const fresh = generateTrainerSpawns(
+        playerPos.lat,
+        playerPos.lng,
+        10,
+        rankInfo.maxEncounterTier,
+        gameState.snaggedDex,
+        gameState.wantedHeat || 0
+      );
       setSpawns(fresh);
       saveActiveSpawns(fresh);
     }
@@ -187,7 +196,14 @@ export default function App() {
     const anchorDist = getDistanceMeters(lastSpawnAnchorRef.current.lat, lastSpawnAnchorRef.current.lng, lat, lng);
     if (anchorDist > 110) {
       lastSpawnAnchorRef.current = { lat, lng };
-      const fresh = generateTrainerSpawns(lat, lng, 8, rankInfo.maxEncounterTier);
+      const fresh = generateTrainerSpawns(
+        lat,
+        lng,
+        10,
+        rankInfo.maxEncounterTier,
+        gameState.snaggedDex,
+        gameState.wantedHeat || 0
+      );
       setSpawns(fresh);
       saveActiveSpawns(fresh);
       setWaypoints(generateWaypoints(lat, lng));
@@ -253,8 +269,15 @@ export default function App() {
     // Remove resolved spawn & backfill if low
     setSpawns((prev) => {
       const remaining = prev.filter((s) => s.id !== res.spawnId);
-      if (remaining.length < 4) {
-        const more = generateTrainerSpawns(playerPos.lat, playerPos.lng, 5, rankInfo.maxEncounterTier);
+      if (remaining.length < 5) {
+        const more = generateTrainerSpawns(
+          playerPos.lat,
+          playerPos.lng,
+          6,
+          rankInfo.maxEncounterTier,
+          gameState.snaggedDex,
+          gameState.wantedHeat || 0
+        );
         const merged = [...remaining, ...more];
         saveActiveSpawns(merged);
         return merged;
@@ -316,7 +339,8 @@ export default function App() {
         nextRoster.push(newMon);
         if (nextSquad.length < 3) nextSquad.push(newMon.instanceId);
         nextSnagged[target.dexNr] = (nextSnagged[target.dexNr] || 0) + 1;
-        nextCandies[target.dexNr] = (nextCandies[target.dexNr] || 0) + 4;
+        const candyGain = prev.operativeId === 'classic_grunt_r' ? 5 : 4;
+        nextCandies[target.dexNr] = (nextCandies[target.dexNr] || 0) + candyGain;
       }
 
       // Bonus Loyal Alley Stray from Secret Mercy!
@@ -394,6 +418,20 @@ export default function App() {
       const darknessShift =
         res.outcome === 'snag' ? (enc.archetype.isOnlyPokemon ? 7 : 4) : res.outcome === 'mercy' ? -3 : 1;
 
+      const isDefeatedJenny =
+        enc.archetype.id === 'officer_jenny_patrol' && res.outcome !== 'lost' && res.outcome !== 'walked_away';
+      const heatShift = isDefeatedJenny
+        ? -30
+        : res.outcome === 'snag'
+        ? enc.archetype.isOnlyPokemon
+          ? 24
+          : 14
+        : res.outcome === 'extort'
+        ? 4
+        : res.outcome === 'mercy'
+        ? -5
+        : 0;
+
       const bonusShards = res.outcome !== 'lost' && res.outcome !== 'walked_away' && prev.activeExecutiveId === 'archer' ? 2 : 1;
 
       return {
@@ -401,6 +439,7 @@ export default function App() {
         giovanniFavor: Math.max(0, prev.giovanniFavor + res.favorDelta),
         humanityScore: Math.min(100, Math.max(0, prev.humanityScore + res.humanityDelta)),
         worldDarknessIndex: Math.min(100, Math.max(5, prev.worldDarknessIndex + darknessShift)),
+        wantedHeat: Math.min(100, Math.max(0, (prev.wantedHeat || 0) + heatShift)),
         inventory: {
           ...prev.inventory,
           rocket_credits: (prev.inventory.rocket_credits || 0) + res.creditsEarned,
@@ -576,6 +615,8 @@ export default function App() {
           giovanniFavor={gameState.giovanniFavor}
           humanityScore={gameState.humanityScore}
           worldDarknessIndex={gameState.worldDarknessIndex}
+          wantedHeat={gameState.wantedHeat || 0}
+          snaggedDex={gameState.snaggedDex}
           snagEnergy={gameState.inventory.snag_energy || 0}
           credits={gameState.inventory.rocket_credits || 0}
           completedSagaChapters={gameState.completedSagaChapters}
@@ -658,14 +699,26 @@ export default function App() {
           }}
           onPowerUp={(instanceId) => {
             setGameState((prev) => {
-              if ((prev.inventory.rocket_credits || 0) < 65) return prev;
+              const target = prev.hideoutRoster.find((m) => m.instanceId === instanceId);
+              if (!target) return prev;
+              const pCost = getPowerUpCost(target.cp);
+              if ((prev.inventory.rocket_credits || 0) < pCost.credits) return prev;
+              if ((prev.candiesByDex[target.dexNr] || 0) < pCost.candy) return prev;
               return {
                 ...prev,
-                inventory: { ...prev.inventory, rocket_credits: prev.inventory.rocket_credits - 65 },
+                inventory: { ...prev.inventory, rocket_credits: prev.inventory.rocket_credits - pCost.credits },
+                candiesByDex: {
+                  ...prev.candiesByDex,
+                  [target.dexNr]: (prev.candiesByDex[target.dexNr] || 0) - pCost.candy
+                },
                 hideoutRoster: prev.hideoutRoster.map((m) => {
                   if (m.instanceId !== instanceId) return m;
                   const sp = getPokemonByDex(m.dexNr);
-                  return { ...m, cp: Math.min(sp.maxCp, m.cp + Math.max(35, Math.round(sp.maxCp * 0.05))) };
+                  return {
+                    ...m,
+                    cp: Math.min(sp.maxCp, m.cp + Math.max(38, Math.round(sp.maxCp * 0.055))),
+                    timesTrained: m.timesTrained + 1
+                  };
                 })
               };
             });
@@ -675,20 +728,14 @@ export default function App() {
             setGameState((prev) => {
               const mon = prev.hideoutRoster.find((m) => m.instanceId === instanceId);
               if (!mon) return prev;
-              const haveCandy = (prev.candiesByDex[mon.dexNr] || 0) >= candyCost;
-              const nextInv = { ...prev.inventory };
-              const nextCandies = { ...prev.candiesByDex };
-              if (haveCandy) {
-                nextCandies[mon.dexNr] -= candyCost;
-              } else if ((nextInv.rocket_credits || 0) >= 220) {
-                nextInv.rocket_credits -= 220;
-              } else {
-                return prev;
-              }
+              if ((prev.candiesByDex[mon.dexNr] || 0) < candyCost) return prev;
+              const nextCandies = {
+                ...prev.candiesByDex,
+                [mon.dexNr]: (prev.candiesByDex[mon.dexNr] || 0) - candyCost
+              };
 
               return {
                 ...prev,
-                inventory: nextInv,
                 candiesByDex: nextCandies,
                 seenDex: { ...prev.seenDex, [toDexNr]: 1 },
                 snaggedDex: { ...prev.snaggedDex, [toDexNr]: 1 },
@@ -697,7 +744,7 @@ export default function App() {
                     ? {
                         ...m,
                         dexNr: toDexNr,
-                        cp: Math.min(targetSp.maxCp, Math.round(m.cp * 1.48)),
+                        cp: Math.min(targetSp.maxCp, Math.round(m.cp * 1.52)),
                         quickMoveId: targetSp.quickMoves[0]?.id || m.quickMoveId,
                         chargedMoveId: targetSp.chargedMoves[0]?.id || m.chargedMoveId
                       }
@@ -745,6 +792,41 @@ export default function App() {
               };
             });
             showToast('Midnight PokéCenter Return', 'Their PokéBall was safely returned before dawn (+Humanity).', 'heart');
+          }}
+          onDispatchToGiovanniHQ={(instanceId) => {
+            setGameState((prev) => {
+              const target = prev.hideoutRoster.find((m) => m.instanceId === instanceId);
+              if (!target || prev.hideoutRoster.length <= 1) return prev;
+              const remaining = prev.hideoutRoster.filter((m) => m.instanceId !== instanceId);
+              const nextSquad = prev.squadInstanceIds.filter((id) => id !== instanceId);
+              if (nextSquad.length === 0) nextSquad.push(remaining[0].instanceId);
+
+              return {
+                ...prev,
+                hideoutRoster: remaining,
+                squadInstanceIds: nextSquad,
+                partnerInstanceId:
+                  prev.partnerInstanceId === instanceId ? remaining[0].instanceId : prev.partnerInstanceId,
+                giovanniFavor: prev.giovanniFavor + 25,
+                candiesByDex: {
+                  ...prev.candiesByDex,
+                  [target.dexNr]: (prev.candiesByDex[target.dexNr] || 0) + 3
+                },
+                inventory: {
+                  ...prev.inventory,
+                  rocket_credits: (prev.inventory.rocket_credits || 0) + 55
+                },
+                stats: {
+                  ...prev.stats,
+                  duplicatesDispatched: (prev.stats.duplicatesDispatched || 0) + 1
+                }
+              };
+            });
+            showToast(
+              '📡 Dispatched to Viridian HQ!',
+              'Received +3🍬 Species Candy, +25 Favor & +💴 55 Tribute!',
+              'shadow'
+            );
           }}
           onBuyBlackMarketItem={(itemId, cost) => {
             setGameState((prev) => {
@@ -848,7 +930,16 @@ export default function App() {
           giovanniFavor={gameState.giovanniFavor}
           mottoLine1={gameState.customMottoLine1}
           mottoLine2={gameState.customMottoLine2}
-          onEquipDisguise={(id) => setGameState((p) => ({ ...p, equippedDisguiseId: id }))}
+          onEquipDisguise={(id) => {
+            setGameState((p) => {
+              const changed = p.equippedDisguiseId !== id;
+              const nextHeat = changed ? Math.max(0, (p.wantedHeat || 0) - 30) : p.wantedHeat || 0;
+              return { ...p, equippedDisguiseId: id, wantedHeat: nextHeat };
+            });
+            if ((gameState.wantedHeat || 0) > 0 && gameState.equippedDisguiseId !== id) {
+              showToast('🎭 Fresh Cover Equipped!', 'Slipped Officer Jenny\'s APB (-30% Wanted Heat)!', 'success');
+            }
+          }}
           onUnlockDisguise={(id, cost) => {
             setGameState((p) => {
               if ((p.inventory.rocket_credits || 0) < cost) return p;
@@ -913,86 +1004,201 @@ export default function App() {
         />
       )}
 
-      {activeWaypointState && (
-        <WaypointAndRaidModal
-          waypoint={activeWaypointState.wp}
-          inRange={activeWaypointState.inRange}
-          distMeters={activeWaypointState.distMeters}
-          squad={effectiveSquad}
-          snagEnergy={gameState.inventory.snag_energy || 0}
-          onConsumeEnergy={(amt) => handleConsumeItem('snag_energy', amt)}
-          onTeleportNear={(lat, lng) => {
-            handleMovePlayer(lat, lng);
-            setActiveWaypointState((prev) => (prev ? { ...prev, inRange: true, distMeters: 5 } : null));
-          }}
-          onOpenBlackMarket={() => setCurrentTab('hideout')}
-          onHijackSuccess={(wpId, loot) => {
-            setWaypoints((prev) =>
-              prev.map((w) => (w.id === wpId ? { ...w, cooldownUntil: Date.now() + 3 * 60 * 1000 } : w))
-            );
-            setGameState((prev) => {
-              const nextInv = { ...prev.inventory };
-              Object.entries(loot).forEach(([k, v]) => {
-                nextInv[k] = k === 'snag_energy' ? Math.min(120, (nextInv[k] || 0) + v) : (nextInv[k] || 0) + v;
-              });
-              return {
+      {activeWaypointState &&
+        (activeWaypointState.wp.type === 'pokecenter_raid' ? (
+          <PokecenterMischiefModal
+            waypoint={activeWaypointState.wp}
+            inRange={activeWaypointState.inRange}
+            distMeters={activeWaypointState.distMeters}
+            operative={operative}
+            squad={effectiveSquad}
+            snagEnergy={gameState.inventory.snag_energy || 0}
+            snaggedDex={gameState.snaggedDex}
+            onConsumeEnergy={(amt) => handleConsumeItem('snag_energy', amt)}
+            onTeleportNear={(lat, lng) => {
+              handleMovePlayer(lat, lng);
+              setActiveWaypointState((prev) => (prev ? { ...prev, inRange: true, distMeters: 5 } : null));
+            }}
+            onSubtlePrankSuccess={(wpId) => {
+              setWaypoints((prev) =>
+                prev.map((w) => (w.id === wpId ? { ...w, cooldownUntil: Date.now() + 4 * 60 * 1000 } : w))
+              );
+              setGameState((prev) => ({
                 ...prev,
-                inventory: nextInv,
-                quests: prev.quests.map((q) =>
-                  q.id === 'q_hijack_stops' ? { ...q, current: Math.min(q.target, q.current + 1) } : q
-                ),
-                stats: { ...prev.stats, pokestopsHijacked: prev.stats.pokestopsHijacked + 1 }
-              };
-            });
-          }}
-          onGymRaidSnagSuccess={(wpId, dexNr, cp, leaderName) => {
-            const sp = getPokemonByDex(dexNr);
-            setWaypoints((prev) =>
-              prev.map((w) => (w.id === wpId ? { ...w, cooldownUntil: Date.now() + 8 * 60 * 1000 } : w))
-            );
-            setGameState((prev) => {
-              const bossMon: CapturedPokemon = {
-                instanceId: `gym_${dexNr}_${Date.now()}`,
-                dexNr,
-                nickname: null,
-                cp,
-                isShiny: Math.random() < 0.1,
-                emotionalState: 'liberated',
-                isShadowBoosted: false,
-                trustLevel: 4,
-                trustXP: 0,
-                capturedAt: Date.now(),
-                originStory: {
-                  trainerName: leaderName,
-                  trainerClass: 'Indigo Gym Bastion Raid',
-                  wasOnlyPokemon: false,
-                  moralWeight: 'rival_hunter',
-                  note: `Captured during a high-stakes Gym Bastion heist against ${leaderName}!`
+                giovanniFavor: prev.giovanniFavor + 40,
+                wantedHeat: Math.min(100, (prev.wantedHeat || 0) + 15),
+                inventory: {
+                  ...prev.inventory,
+                  hyper_potion: (prev.inventory.hyper_potion || 0) + 2,
+                  rocket_credits: (prev.inventory.rocket_credits || 0) + 130
                 },
-                quickMoveId: sp.quickMoves[0]?.id || 'TACKLE_FAST',
-                chargedMoveId: sp.chargedMoves[0]?.id || 'STRUGGLE',
-                timesFed: 0,
-                timesTrained: 0,
-                kmWalked: 0
-              };
-              return {
-                ...prev,
-                giovanniFavor: prev.giovanniFavor + 120,
-                worldDarknessIndex: Math.min(100, prev.worldDarknessIndex + 6),
-                seenDex: { ...prev.seenDex, [dexNr]: 1 },
-                snaggedDex: { ...prev.snaggedDex, [dexNr]: 1 },
-                hideoutRoster: [bossMon, ...prev.hideoutRoster],
+                quests: prev.quests.map((q) =>
+                  q.id === 'q_pokecenter_mischief' ? { ...q, current: Math.min(q.target, q.current + 1) } : q
+                ),
                 stats: {
                   ...prev.stats,
-                  gymsRaided: prev.stats.gymsRaided + 1,
-                  pokemonSnagged: prev.stats.pokemonSnagged + 1
+                  pokecentersRaided: (prev.stats.pokecentersRaided || 0) + 1
                 }
-              };
-            });
-          }}
-          onClose={() => setActiveWaypointState(null)}
-        />
-      )}
+              }));
+              showToast(
+                '😜 PokéCenter Prank Pulled!',
+                'Swiped +2💊 Hyper Sprays, +💴 130 & +40 Favor (+15% Heat)!',
+                'shadow'
+              );
+            }}
+            onRaidJackpotClaimed={(data) => {
+              setWaypoints((prev) =>
+                prev.map((w) => (w.id === data.wpId ? { ...w, cooldownUntil: Date.now() + 6 * 60 * 1000 } : w))
+              );
+              setGameState((prev) => {
+                const raidMon: CapturedPokemon = {
+                  instanceId: `pokecenter_${data.chosenSpecies.dexNr}_${Date.now()}`,
+                  dexNr: data.chosenSpecies.dexNr,
+                  nickname: null,
+                  cp: data.cp,
+                  isShiny: Math.random() < 0.08,
+                  emotionalState: 'homesick',
+                  isShadowBoosted: false,
+                  trustLevel: 2,
+                  trustXP: 0,
+                  capturedAt: Date.now(),
+                  originStory: {
+                    trainerName: 'Pokémon Center Recovery Tray',
+                    trainerClass: 'Officer Jenny K-9 Raid',
+                    wasOnlyPokemon: false,
+                    moralWeight: 'sympathetic',
+                    note: `Swiped right off Nurse Joy's healing machine after outmaneuvering Officer Jenny's K-9 unit!`
+                  },
+                  quickMoveId: data.chosenSpecies.quickMoves[0]?.id || 'TACKLE_FAST',
+                  chargedMoveId: data.chosenSpecies.chargedMoves[0]?.id || 'STRUGGLE',
+                  timesFed: 0,
+                  timesTrained: 0,
+                  kmWalked: 0
+                };
+                const nextSquad = [...prev.squadInstanceIds];
+                if (nextSquad.length < 3) nextSquad.push(raidMon.instanceId);
+
+                return {
+                  ...prev,
+                  giovanniFavor: prev.giovanniFavor + data.favor,
+                  humanityScore: Math.max(0, prev.humanityScore - data.humanityLoss),
+                  worldDarknessIndex: Math.min(100, prev.worldDarknessIndex + 8),
+                  wantedHeat: Math.min(100, (prev.wantedHeat || 0) + data.heatGain),
+                  inventory: {
+                    ...prev.inventory,
+                    rocket_credits: (prev.inventory.rocket_credits || 0) + data.credits,
+                    shadow_shards: (prev.inventory.shadow_shards || 0) + 2
+                  },
+                  candiesByDex: {
+                    ...prev.candiesByDex,
+                    [data.chosenSpecies.dexNr]: (prev.candiesByDex[data.chosenSpecies.dexNr] || 0) + 6
+                  },
+                  seenDex: { ...prev.seenDex, [data.chosenSpecies.dexNr]: 1 },
+                  snaggedDex: {
+                    ...prev.snaggedDex,
+                    [data.chosenSpecies.dexNr]: (prev.snaggedDex[data.chosenSpecies.dexNr] || 0) + 1
+                  },
+                  hideoutRoster: [raidMon, ...prev.hideoutRoster],
+                  squadInstanceIds: nextSquad,
+                  quests: prev.quests.map((q) =>
+                    q.id === 'q_pokecenter_mischief' ? { ...q, current: Math.min(q.target, q.current + 1) } : q
+                  ),
+                  stats: {
+                    ...prev.stats,
+                    pokecentersRaided: (prev.stats.pokecentersRaided || 0) + 1,
+                    pokemonSnagged: prev.stats.pokemonSnagged + 1
+                  }
+                };
+              });
+              showToast(
+                `🚨 PokéCenter Heist Jackpot!`,
+                `Swiped ${data.chosenSpecies.name} (CP ${data.cp}) + 💴 ${data.credits} (+35% Police Heat)!`,
+                'shadow'
+              );
+            }}
+            onClose={() => setActiveWaypointState(null)}
+          />
+        ) : (
+          <WaypointAndRaidModal
+            waypoint={activeWaypointState.wp}
+            inRange={activeWaypointState.inRange}
+            distMeters={activeWaypointState.distMeters}
+            squad={effectiveSquad}
+            snagEnergy={gameState.inventory.snag_energy || 0}
+            onConsumeEnergy={(amt) => handleConsumeItem('snag_energy', amt)}
+            onTeleportNear={(lat, lng) => {
+              handleMovePlayer(lat, lng);
+              setActiveWaypointState((prev) => (prev ? { ...prev, inRange: true, distMeters: 5 } : null));
+            }}
+            onOpenBlackMarket={() => setCurrentTab('hideout')}
+            onHijackSuccess={(wpId, loot) => {
+              setWaypoints((prev) =>
+                prev.map((w) => (w.id === wpId ? { ...w, cooldownUntil: Date.now() + 3 * 60 * 1000 } : w))
+              );
+              setGameState((prev) => {
+                const nextInv = { ...prev.inventory };
+                Object.entries(loot).forEach(([k, v]) => {
+                  nextInv[k] = k === 'snag_energy' ? Math.min(120, (nextInv[k] || 0) + v) : (nextInv[k] || 0) + v;
+                });
+                return {
+                  ...prev,
+                  inventory: nextInv,
+                  quests: prev.quests.map((q) =>
+                    q.id === 'q_hijack_stops' ? { ...q, current: Math.min(q.target, q.current + 1) } : q
+                  ),
+                  stats: { ...prev.stats, pokestopsHijacked: prev.stats.pokestopsHijacked + 1 }
+                };
+              });
+            }}
+            onGymRaidSnagSuccess={(wpId, dexNr, cp, leaderName) => {
+              const sp = getPokemonByDex(dexNr);
+              setWaypoints((prev) =>
+                prev.map((w) => (w.id === wpId ? { ...w, cooldownUntil: Date.now() + 8 * 60 * 1000 } : w))
+              );
+              setGameState((prev) => {
+                const bossMon: CapturedPokemon = {
+                  instanceId: `gym_${dexNr}_${Date.now()}`,
+                  dexNr,
+                  nickname: null,
+                  cp,
+                  isShiny: Math.random() < 0.1,
+                  emotionalState: 'liberated',
+                  isShadowBoosted: false,
+                  trustLevel: 4,
+                  trustXP: 0,
+                  capturedAt: Date.now(),
+                  originStory: {
+                    trainerName: leaderName,
+                    trainerClass: 'Indigo Gym Bastion Raid',
+                    wasOnlyPokemon: false,
+                    moralWeight: 'rival_hunter',
+                    note: `Captured during a high-stakes Gym Bastion heist against ${leaderName}!`
+                  },
+                  quickMoveId: sp.quickMoves[0]?.id || 'TACKLE_FAST',
+                  chargedMoveId: sp.chargedMoves[0]?.id || 'STRUGGLE',
+                  timesFed: 0,
+                  timesTrained: 0,
+                  kmWalked: 0
+                };
+                return {
+                  ...prev,
+                  giovanniFavor: prev.giovanniFavor + 120,
+                  worldDarknessIndex: Math.min(100, prev.worldDarknessIndex + 6),
+                  wantedHeat: Math.min(100, (prev.wantedHeat || 0) + 18),
+                  seenDex: { ...prev.seenDex, [dexNr]: 1 },
+                  snaggedDex: { ...prev.snaggedDex, [dexNr]: 1 },
+                  hideoutRoster: [bossMon, ...prev.hideoutRoster],
+                  stats: {
+                    ...prev.stats,
+                    gymsRaided: prev.stats.gymsRaided + 1,
+                    pokemonSnagged: prev.stats.pokemonSnagged + 1
+                  }
+                };
+              });
+            }}
+            onClose={() => setActiveWaypointState(null)}
+          />
+        ))}
 
       <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
     </main>

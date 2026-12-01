@@ -1224,8 +1224,13 @@ export default function TrainerEncounterModal({
                           opacity: count > 0 ? 1 : 0.4
                         }}
                       >
-                        <div>
-                          {item.icon} x{count}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                          {item.sprite ? (
+                            <img src={item.sprite} alt={item.name} style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+                          ) : (
+                            item.icon
+                          )}
+                          <span>x{count}</span>
                         </div>
                         <div style={{ fontWeight: 700, marginTop: '2px' }}>
                           {bId === 'snag_ball_mk1' ? 'Mk-I' : bId === 'snag_ball_ultra' ? 'Mk-II +25%' : 'Phantom +55%'}
@@ -1308,7 +1313,11 @@ export default function TrainerEncounterModal({
                 OVERRIDING TRAINER ID FREQUENCY...
               </div>
               <img
-                src={wobbleStep === 0 ? '/sprites/items/snag_vortex.png' : '/sprites/items/snag_ball.png'}
+                src={
+                  wobbleStep === 0
+                    ? '/sprites/items/snag_vortex.png'
+                    : ROCKET_ITEMS[selectedBallId]?.sprite || '/sprites/items/snag_ball.png'
+                }
                 alt="Snag-Ball Override"
                 key={wobbleStep}
                 className="animate-snag-wobble"

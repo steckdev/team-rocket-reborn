@@ -30,39 +30,43 @@ export const ROCKET_ITEMS: Record<string, RocketItem> = {
     id: 'snag_ball_mk1',
     name: 'Mk-I Snag-Ball',
     icon: '🔴',
+    sprite: '/sprites/items/snag_ball.png',
     category: 'snag_ball',
     description: 'Standard Team Rocket override sphere capable of severing a defeated Trainer\'s PokéBall ID.',
     gameplayEffect: 'Base 1.0x Snag Override Multiplier.',
     snagBonus: 0.0,
-    priceCredits: 60
+    priceCredits: 65
   },
   snag_ball_ultra: {
     id: 'snag_ball_ultra',
     name: 'Mk-II Crimson Override Ball',
     icon: '⚫',
+    sprite: '/sprites/items/snag_ball_ultra.png',
     category: 'snag_ball',
-    description: 'Dual-coil obsidian Snag sphere engineered by Domino 009 for stubborn evolved Pokémon.',
+    description: 'Dual-coil gunmetal & amber Snag sphere engineered by Domino 009 for stubborn evolved Pokémon.',
     gameplayEffect: '+25% Snag Override Catch Rate.',
     snagBonus: 0.25,
-    priceCredits: 150
+    priceCredits: 165
   },
   snag_ball_phantom: {
     id: 'snag_ball_phantom',
     name: 'Phantom Eclipse Master-Snag',
     icon: '🟣',
+    sprite: '/sprites/items/snag_ball_phantom.png',
     category: 'snag_ball',
-    description: 'Prototype executive sphere infused with Shadow Shards. Almost never fails to rewrite ownership.',
+    description: 'Crowned obsidian executive sphere infused with Shadow Shards. Almost never fails to rewrite ownership.',
     gameplayEffect: '+55% Snag Override Catch Rate (Near-guaranteed capture!).',
     snagBonus: 0.55,
-    priceCredits: 380
+    priceCredits: 420
   },
   smoke_bomb: {
     id: 'smoke_bomb',
     name: 'Weezing-Grade Smoke Bomb',
     icon: '💨',
+    sprite: '/sprites/items/smoke_bomb.png',
     category: 'gadget',
     description: 'Blinding violet theatrical smoke canister for dramatic entrances or stunning opposing Pokémon.',
-    gameplayEffect: 'Stuns enemy Pokémon for 4 seconds in battle & adds +15% Snag Rate.',
+    gameplayEffect: 'Stuns enemy Pokémon for 4.5 seconds in battle & adds +15% Snag Rate.',
     snagBonus: 0.15,
     priceCredits: 95
   },
@@ -98,6 +102,7 @@ export const ROCKET_ITEMS: Record<string, RocketItem> = {
     id: 'rocket_ramen',
     name: 'Safe-House Tonkotsu Ramen',
     icon: '🍜',
+    sprite: '/sprites/items/rocket_ramen.png',
     category: 'ration',
     description: 'Jessie & James\'s favorite broke-grunt comfort meal. Melts away a Homesick Pokémon\'s distrust!',
     gameplayEffect: '+45 Trust XP in Hideout; helps Reconcile Homesick snagged Pokémon!',

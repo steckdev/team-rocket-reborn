@@ -250,7 +250,42 @@ async function runAll() {
   await extractCleanPaddedSprite(genC, Q_BL, 'public/sprites/trainers/indigo_champion_kira.png');
   await extractCleanPaddedSprite(genC, Q_BR, 'public/sprites/trainers/beauty_valentina.png');
 
-  console.log('\n🎉 Successfully extracted, defringed, cropped, and padded ALL 39 sprites!');
+  // 13. USER UPLOADED SHEET 6 — Giovanni Office, Real Nurse Joy, Real Officer Jenny, Classic Rocket Grunt w/ Meowth
+  const up6 = path.join(uploadedDir, 'media_1796107340177_4eed2ab4.jpg');
+  await extractCleanPaddedSprite(up6, Q_TL, 'public/sprites/executives/giovanni_office.png');
+  await extractCleanPaddedSprite(up6, Q_TR, 'public/sprites/trainers/real_nurse_joy.png', { stripSmallIslandsUnder: 35 });
+  await extractCleanPaddedSprite(up6, Q_BL, 'public/sprites/trainers/real_officer_jenny.png');
+  await extractCleanPaddedSprite(up6, Q_BR, 'public/sprites/operatives/rocket_grunt_meowth.png');
+
+  // 14. PHASE 3 LANDMARK ICONS — PokéCenter, Hijacked PokéStop, Ramen Safe-House, Fortified Gym Bastion
+  const landmarksSheet = path.join(brainDir, 'rpg_landmark_icons_2x2_1796108323804.jpg');
+  await extractCleanPaddedSprite(landmarksSheet, Q_TL, 'public/sprites/landmarks/pokecenter.png');
+  await extractCleanPaddedSprite(landmarksSheet, Q_TR, 'public/sprites/landmarks/pokestop_hijack.png', { stripSmallIslandsUnder: 40 });
+  await extractCleanPaddedSprite(landmarksSheet, Q_BL, 'public/sprites/landmarks/safehouse.png');
+  await extractCleanPaddedSprite(landmarksSheet, Q_BR, 'public/sprites/landmarks/gym_bastion.png');
+
+  // 15. PHASE 3 EVERYDAY BOY & GIRL TRAINERS — Boy Trainer, Girl Trainer, Cooltrainer Boy, Cooltrainer Girl
+  const boyGirlSheet = path.join(brainDir, 'trainer_sprite_sheet_2x2_1796108324458.jpg');
+  await extractCleanPaddedSprite(boyGirlSheet, Q_TL, 'public/sprites/trainers/boy_trainer.png');
+  await extractCleanPaddedSprite(boyGirlSheet, Q_TR, 'public/sprites/trainers/girl_trainer.png');
+  await extractCleanPaddedSprite(boyGirlSheet, Q_BL, 'public/sprites/trainers/cooltrainer_boy.png');
+  await extractCleanPaddedSprite(boyGirlSheet, Q_BR, 'public/sprites/trainers/cooltrainer_girl.png');
+
+  // 16. PHASE 3 CUSTOM ITEM ICONS — Mk-II Ultra Ball, Phantom Master-Snag, Smoke Bomb, Ramen & Shard
+  const itemsSheet2 = path.join(brainDir, 'rpg_items_sheet_2x2_1796108323615.jpg');
+  await extractCleanPaddedSprite(itemsSheet2, Q_TL, 'public/sprites/items/snag_ball_ultra.png');
+  await extractCleanPaddedSprite(itemsSheet2, Q_TR, 'public/sprites/items/snag_ball_phantom.png');
+  await extractCleanPaddedSprite(itemsSheet2, Q_BL, 'public/sprites/items/smoke_bomb.png', { stripSmallIslandsUnder: 25 });
+  await extractCleanPaddedSprite(itemsSheet2, Q_BR, 'public/sprites/items/rocket_ramen.png', { stripSmallIslandsUnder: 25 });
+
+  // 17. PHASE 3 POKÉCENTER MIDNIGHT RAID BACKDROP
+  const pcBg = path.join(brainDir, 'healing_center_heist_bg_1796108326203.jpg');
+  if (fs.existsSync(pcBg)) {
+    await sharp(pcBg).resize(1280, 720, { fit: 'cover' }).jpeg({ quality: 88 }).toFile(path.join(rootDir, 'public/assets/pokecenter_raid_bg.jpg'));
+    console.log('✓ Saved public/assets/pokecenter_raid_bg.jpg');
+  }
+
+  console.log('\n🎉 Successfully extracted, defringed, cropped, and padded ALL 60 sprites & backdrops!');
 }
 
 runAll().catch((err) => {

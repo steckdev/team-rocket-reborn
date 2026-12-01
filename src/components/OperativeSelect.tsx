@@ -79,8 +79,8 @@ export default function OperativeSelect({
           </p>
         </div>
 
-        {/* 4 Operative Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+        {/* 5 Operative Cards (2px border-width kept constant to prevent selection layout jump) */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px' }}>
           {OPERATIVES.map((op) => {
             const active = op.id === selectedId;
             return (
@@ -93,27 +93,32 @@ export default function OperativeSelect({
                 }}
                 className="glass-card"
                 style={{
-                  padding: '8px 4px',
+                  padding: '7px 3px',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   cursor: 'pointer',
-                  border: active ? '2px solid #fb7185' : '1px solid rgba(255,255,255,0.1)',
+                  border: active ? '2px solid #fb7185' : '2px solid transparent',
                   boxShadow: active ? '0 0 16px rgba(225, 29, 72, 0.55)' : 'none',
                   color: '#f8fafc'
                 }}
               >
-                <img src={op.sprite} alt={op.name} style={{ width: '54px', height: '54px', objectFit: 'contain' }} />
+                <img src={op.sprite} alt={op.name} style={{ width: '48px', height: '48px', objectFit: 'contain' }} />
                 <span
                   className="font-display"
                   style={{
-                    fontSize: '0.63rem',
+                    fontSize: '0.56rem',
                     fontWeight: 800,
                     color: active ? '#fda4af' : '#94a3b8',
-                    marginTop: '4px'
+                    marginTop: '4px',
+                    textAlign: 'center'
                   }}
                 >
-                  {op.codename.replace('AGENT ', '').replace('ENFORCER ', '').replace('TINKER ', '')}
+                  {op.codename
+                    .replace('AGENT ', '')
+                    .replace('ENFORCER ', '')
+                    .replace('TINKER ', '')
+                    .replace('CLASSIC ', '')}
                 </span>
               </button>
             );

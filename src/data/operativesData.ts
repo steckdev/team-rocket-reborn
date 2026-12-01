@@ -72,6 +72,24 @@ export const OPERATIVES: Operative[] = [
     snagRateBonus: 0.18,
     gadgetEfficiency: 1.3,
     startingGadget: 'rocket_ramen'
+  },
+  {
+    id: 'classic_grunt_r',
+    codename: 'CLASSIC GRUNT R',
+    name: 'Recruit "Red-R" & Scruffy Meowth',
+    title: 'Old-School Street Troublemaker',
+    sprite: '/sprites/operatives/rocket_grunt_meowth.png',
+    quote: '"No fancy spy berets—just a crisp black R sweater, a scrappy alley Meowth, and ten years of overdue payback!"',
+    bio: 'Representing the classic rank-and-file grunts who refused to stay defeated. Travels everywhere with a mischievous street Meowth who sniffs out uncollected Pokédex targets and extra Candy.',
+    perkName: 'Classic Mischief & Pay Day',
+    perkDescription: '+20% Snag Override Rate, +25% Credits on PokéCenter Mischief, and +1 bonus Candy per Snag!',
+    starterDexNr: 52, // Meowth!
+    starterNickname: 'Scruffy',
+    surpriseBonus: 0.22,
+    attackMultiplier: 1.15,
+    snagRateBonus: 0.2,
+    gadgetEfficiency: 1.15,
+    startingGadget: 'snag_ball_ultra'
   }
 ];
 

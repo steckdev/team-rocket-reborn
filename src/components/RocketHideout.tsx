@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { CapturedPokemon, EmotionalState, WorkbenchSlot } from '../types';
 import { getPokemonByDex } from '../services/pokedexService';
+import { getCalibratedEvolutionCandy, getPowerUpCost } from '../services/pokemonGrindEngine';
 import { GADGET_RECIPES, ROCKET_ITEMS } from '../data/itemsData';
 import { sounds } from '../services/soundService';
 
@@ -32,6 +33,7 @@ interface RocketHideoutProps {
   onEvolve: (instanceId: string, toDexNr: number, candyCost: number) => void;
   onShadowOverclock: (instanceId: string) => void;
   onMidnightReturnToOwner: (instanceId: string) => void;
+  onDispatchToGiovanniHQ: (instanceId: string) => void;
   onBuyBlackMarketItem: (itemId: string, cost: number) => void;
   onCraftInstantOrStart: (recipeId: string) => void;
 }
@@ -58,6 +60,7 @@ export default function RocketHideout({
   onEvolve,
   onShadowOverclock,
   onMidnightReturnToOwner,
+  onDispatchToGiovanniHQ,
   onBuyBlackMarketItem,
   onCraftInstantOrStart
 }: RocketHideoutProps) {
@@ -329,7 +332,11 @@ export default function RocketHideout({
                   style={{ padding: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ fontSize: '1.5rem' }}>{item.icon}</span>
+                    {item.sprite ? (
+                      <img src={item.sprite} alt={item.name} style={{ width: '38px', height: '38px', objectFit: 'contain' }} />
+                    ) : (
+                      <span style={{ fontSize: '1.5rem' }}>{item.icon}</span>
+                    )}
                     <div>
                       <div style={{ fontWeight: 800, fontSize: '0.86rem' }}>
                         {item.name}{' '}
@@ -492,15 +499,22 @@ export default function RocketHideout({
                 <Utensils size={14} /> Feed Ramen ({inventory.rocket_ramen || 0})
               </button>
 
-              <button
-                type="button"
-                className="btn-secondary"
-                disabled={(inventory.rocket_credits || 0) < 65}
-                onClick={() => onPowerUp(selectedMon.instanceId)}
-                style={{ fontSize: '0.74rem', padding: '9px' }}
-              >
-                <ArrowUpCircle size={14} /> Train CP (💴 65)
-              </button>
+              {(() => {
+                const pCost = getPowerUpCost(selectedMon.cp);
+                const candyAvail = candiesByDex[selectedSpecies.dexNr] || 0;
+                const canTrain = (inventory.rocket_credits || 0) >= pCost.credits && candyAvail >= pCost.candy;
+                return (
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    disabled={!canTrain}
+                    onClick={() => onPowerUp(selectedMon.instanceId)}
+                    style={{ fontSize: '0.72rem', padding: '9px' }}
+                  >
+                    <ArrowUpCircle size={14} /> Train (💴{pCost.credits} + {pCost.candy}🍬)
+                  </button>
+                );
+              })()}
 
               {!selectedMon.isShadowBoosted && (
                 <button
@@ -517,25 +531,37 @@ export default function RocketHideout({
               {selectedSpecies.evolutions.map((ev) => {
                 const targetSp = getPokemonByDex(ev.toDexNr);
                 const candyOwned = candiesByDex[selectedSpecies.dexNr] || 0;
-                const cost = Math.min(25, ev.candies);
+                const cost = getCalibratedEvolutionCandy(ev.candies);
                 return (
                   <button
                     key={ev.toDexNr}
                     type="button"
                     className="btn-rocket"
-                    disabled={candyOwned < cost && (inventory.rocket_credits || 0) < 220}
+                    disabled={candyOwned < cost}
                     onClick={() => onEvolve(selectedMon.instanceId, ev.toDexNr, cost)}
                     style={{ fontSize: '0.75rem', padding: '10px', gridColumn: 'span 2' }}
                   >
-                    <Sparkles size={14} /> Evolve into {targetSp.name} ({candyOwned}/{cost} Candy or 💴 220)
+                    <Sparkles size={14} /> Evolve into {targetSp.name} ({candyOwned}/{cost} {selectedSpecies.name} Candy)
                   </button>
                 );
               })}
             </div>
 
-            {/* Midnight Return to Original Owner (Cannot return starter or last squad member) */}
+            {/* Duplicate Grind Loop: Dispatch to Giovanni HQ (+Candy, +Favor, +Credits!) OR Midnight Return */}
             {selectedMon.emotionalState !== 'starter_partner' && roster.length > 1 && (
-              <div style={{ marginTop: '4px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '4px' }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    sounds.playUiTap();
+                    onDispatchToGiovanniHQ(selectedMon.instanceId);
+                    setSelectedId(null);
+                  }}
+                  style={{ width: '100%', fontSize: '0.73rem', borderColor: 'rgba(251, 113, 133, 0.45)', color: '#fda4af' }}
+                >
+                  📡 Dispatch to Viridian HQ (+3 {selectedSpecies.name} Candy • +25 Favor • +💴 55)
+                </button>
                 {!confirmReturn ? (
                   <button
                     type="button"

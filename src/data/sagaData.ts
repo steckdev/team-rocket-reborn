@@ -6,55 +6,55 @@ export const ROCKET_RANKS: RocketRankInfo[] = [
     title: 'Washout Grunt',
     minFavor: 0,
     badgeIcon: '🩹',
-    perkText: 'Access to Tier 1–2 Traveling Trainers & Street Disguises',
+    perkText: 'Access to Tier 1–2 Traveling Trainers, PokéCenter Mischief & Street Disguises',
     maxEncounterTier: 2
   },
   {
     rank: 2,
     title: 'Alleyway Enforcer',
-    minFavor: 120,
+    minFavor: 160,
     badgeIcon: '🥊',
-    perkText: 'Unlocks Nurse Joy & Ramen Disguises; Tier 2–3 Route Challengers appear',
+    perkText: 'Unlocks Nurse Joy & Ramen Disguises; Tier 2–3 Challengers & Lavender Heist',
     maxEncounterTier: 3
   },
   {
     rank: 3,
     title: 'Velvet Chameleon',
-    minFavor: 300,
+    minFavor: 420,
     badgeIcon: '🎭',
-    perkText: '+10% Disguise Surprise Rate; Unlocks Officer Jenny Disguise & Tier 3 Aces',
+    perkText: '+10% Disguise Surprise Rate; Unlocks Officer Jenny Cap & Cooltrainers',
     maxEncounterTier: 3
   },
   {
     rank: 4,
     title: 'Shadow Specialist',
-    minFavor: 560,
+    minFavor: 820,
     badgeIcon: '🌑',
-    perkText: 'Unlocks Silph VIP Tuxedo, Tier 4 Vigilantes & Shadow Overclocking',
+    perkText: 'Unlocks Silph Tuxedo, Tier 4 Powerhouses, Grid Blackout & Shadow Overclocking',
     maxEncounterTier: 4
   },
   {
     rank: 5,
     title: 'Crimson Captain',
-    minFavor: 900,
+    minFavor: 1380,
     badgeIcon: '🦅',
-    perkText: 'Unlocks Unmasked Eclipse Coat & Tier 5 SWAT / Indigo Finalists',
+    perkText: 'Unlocks Unmasked Eclipse Coat & Tier 5 Indigo Champions / Legendaries',
     maxEncounterTier: 5
   },
   {
     rank: 6,
     title: 'Executive Commander',
-    minFavor: 1350,
+    minFavor: 2100,
     badgeIcon: '💎',
-    perkText: '+15% All Squad Damage; Direct Command of Kanto Safe-Houses',
+    perkText: '+15% All Squad Damage; Direct Command of Kanto & Johto Safe-Houses',
     maxEncounterTier: 5
   },
   {
     rank: 7,
     title: "Giovanni's Right Hand",
-    minFavor: 1900,
+    minFavor: 3000,
     badgeIcon: '👑',
-    perkText: 'Supreme Underboss of Team Rocket Reborn; Unlocks Armored Mewtwo Protocol',
+    perkText: 'Supreme Underboss of Team Rocket Reborn; Unlocks Vault-Zero Armored Mewtwo',
     maxEncounterTier: 5
   }
 ];
